@@ -1,0 +1,265 @@
+╔════════════════════════════════════════════════════════════════════════════╗
+║                                                                            ║
+║              STEP 4: ADVANCED CAD ENGINE - QUICK REFERENCE                 ║
+║                                                                            ║
+╚════════════════════════════════════════════════════════════════════════════╝
+
+═══════════════════════════════════════════════════════════════════════════════
+FEATURE BUILDER SERVICE
+═══════════════════════════════════════════════════════════════════════════════
+
+using NXCadAgent.Domain;
+
+FeatureBuilderService builder = new FeatureBuilderService();
+
+// Create fillet (2mm radius on all edges)
+Feature fillet = builder.CreateFillet(2.0);
+
+// Create chamfer (1.5mm distance on all edges)
+Feature chamfer = builder.CreateChamfer(1.5);
+
+// Create cylinder (diameter=20mm, height=100mm)
+CylinderResult cylinder = builder.CreateCylinder(20, 100);
+
+// Create pattern (3x3 grid, 50mm spacing)
+Feature pattern = builder.PatternFeature(3, 3, 50, 50);
+
+═══════════════════════════════════════════════════════════════════════════════
+EXTENDED PLATE SERVICE
+═══════════════════════════════════════════════════════════════════════════════
+
+using NXCadAgent.Domain;
+
+PlateService service = new PlateService();
+
+// Simple plate (backward compatible)
+PlateResult plate1 = service.CreatePlate(100, 50, 10);
+
+// Plate with holes
+PlateOptions options1 = new PlateOptions
+{
+    AddHoles = true,
+    HoleCount = 4,
+    HoleDiameter = 10
+};
+PlateResult plate2 = service.CreatePlate(100, 50, 10, options1);
+
+// Plate with fillets
+PlateOptions options2 = new PlateOptions
+{
+    AddFillets = true,
+    FilletRadius = 2
+};
+PlateResult plate3 = service.CreatePlate(100, 50, 10, options2);
+
+// Plate with everything
+PlateOptions options3 = new PlateOptions
+{
+    AddHoles = true,
+    HoleCount = 4,
+    HoleDiameter = 10,
+    AddFillets = true,
+    FilletRadius = 2,
+    CreatePattern = true,
+    PatternCountX = 2,
+    PatternCountY = 2,
+    PatternSpacingX = 60,
+    PatternSpacingY = 60
+};
+PlateResult plate4 = service.CreatePlate(100, 50, 10, options3);
+
+═══════════════════════════════════════════════════════════════════════════════
+ASSEMBLY SERVICE
+═══════════════════════════════════════════════════════════════════════════════
+
+using NXCadAgent.Domain;
+
+AssemblyService assembly = new AssemblyService();
+
+// Create assembly
+AssemblyResult asm = assembly.CreateAssembly("MyAssembly");
+
+// Add components
+Component plate = assembly.AddComponent("C:\\Parts\\Plate.prt");
+Component bolt = assembly.AddComponent("C:\\Parts\\Bolt.prt");
+
+// Position components
+assembly.SetPositionSimple(plate, 0, 0, 0);
+assembly.SetPositionSimple(bolt, 25, 25, 10);
+
+// Query components
+Component[] allComponents = assembly.GetAllComponents();
+Component found = assembly.GetComponentByName("Plate");
+
+═══════════════════════════════════════════════════════════════════════════════
+TEMPLATE SERVICE
+═══════════════════════════════════════════════════════════════════════════════
+
+using NXCadAgent.Domain;
+
+TemplateService templates = new TemplateService();
+
+// Standard plate (100x50x10mm, 4 holes, filleted)
+PlateResult plate = templates.PlateTemplate(100, 50, 10);
+
+// Standard shaft (diameter=20mm, length=100mm, chamfered)
+ShaftResult shaft = templates.ShaftTemplate(20, 100);
+
+// Standard block (50x50x50mm, filleted)
+PlateResult block = templates.BlockTemplate(50, 50, 50);
+
+// Bolt (diameter=10mm, length=30mm)
+CylinderResult bolt = templates.BoltTemplate(10, 30);
+
+═══════════════════════════════════════════════════════════════════════════════
+EXECUTION PIPELINE
+═══════════════════════════════════════════════════════════════════════════════
+
+using NXCadAgent.Application;
+
+ExecutionPipeline pipeline = new ExecutionPipeline();
+
+// Build from natural language
+PipelineCommand cmd = pipeline.BuildPipelineFromDescription(
+    "create plate with 4 holes and fillet edges");
+
+// Execute pipeline
+PipelineResult result = pipeline.ExecutePipeline(cmd);
+
+// Check result
+if (result.Success)
+{
+    foreach (string log in result.ExecutionLog)
+    {
+        Console.WriteLine(log);
+    }
+}
+
+// Manual pipeline building
+PipelineCommand manual = new PipelineCommand
+{
+    Description = "Custom workflow"
+};
+
+manual.SketchSteps.Add(new PipelineStep
+{
+    Description = "Create sketch",
+    Phase = ExecutionPhase.Sketch,
+    Action = () => { /* sketch code */ }
+});
+
+manual.ExtrudeSteps.Add(new PipelineStep
+{
+    Description = "Extrude body",
+    Phase = ExecutionPhase.Extrude,
+    Action = () => { /* extrude code */ }
+});
+
+PipelineResult manualResult = pipeline.ExecutePipeline(manual);
+
+═══════════════════════════════════════════════════════════════════════════════
+DRAFTING SERVICE
+═══════════════════════════════════════════════════════════════════════════════
+
+using NXCadAgent.Domain;
+
+DraftingService drafting = new DraftingService();
+
+// Create drawing with front, top, isometric views
+DrawingResult drawing = drafting.CreateDrawing("MyDrawing");
+
+// Access views
+DrawingSheet sheet = drawing.Sheet;
+DraftingView frontView = drawing.FrontView;
+DraftingView topView = drawing.TopView;
+DraftingView isoView = drawing.IsometricView;
+
+═══════════════════════════════════════════════════════════════════════════════
+FEATURE CHAINING EXAMPLES
+═══════════════════════════════════════════════════════════════════════════════
+
+// Example 1: Plate → Holes → Fillet
+PlateService plateService = new PlateService();
+PlateOptions options = new PlateOptions
+{
+    AddHoles = true,
+    HoleCount = 4,
+    HoleDiameter = 10,
+    AddFillets = true,
+    FilletRadius = 2
+};
+PlateResult result = plateService.CreatePlate(100, 50, 10, options);
+
+// Example 2: Cylinder → Chamfer → Pattern
+FeatureBuilderService builder = new FeatureBuilderService();
+CylinderResult cylinder = builder.CreateCylinder(20, 100);
+Feature chamfer = builder.CreateChamfer(1.5);
+Feature pattern = builder.PatternFeature(3, 3, 50, 50);
+
+// Example 3: Template → Custom Features
+TemplateService templates = new TemplateService();
+PlateResult plate = templates.PlateTemplate(100, 50, 10);
+Feature customPattern = builder.PatternFeature(2, 2, 60, 60);
+
+═══════════════════════════════════════════════════════════════════════════════
+COMPLETE WORKFLOW EXAMPLE
+═══════════════════════════════════════════════════════════════════════════════
+
+using NXCadAgent.Domain;
+using NXCadAgent.Application;
+
+// Step 1: Create plate with features
+TemplateService templates = new TemplateService();
+PlateResult plate = templates.PlateTemplate(100, 50, 10);
+
+// Step 2: Create bolt
+CylinderResult bolt = templates.BoltTemplate(10, 30);
+
+// Step 3: Create assembly
+AssemblyService assembly = new AssemblyService();
+AssemblyResult asm = assembly.CreateAssembly("PlateAndBolt");
+
+// Step 4: Add components (after saving parts)
+Component plateComp = assembly.AddComponent("C:\\Parts\\Plate.prt");
+Component boltComp = assembly.AddComponent("C:\\Parts\\Bolt.prt");
+
+// Step 5: Position components
+assembly.SetPositionSimple(plateComp, 0, 0, 0);
+assembly.SetPositionSimple(boltComp, 25, 25, 10);
+
+// Step 6: Create drawing
+DraftingService drafting = new DraftingService();
+DrawingResult drawing = drafting.CreateDrawing("AssemblyDrawing");
+
+═══════════════════════════════════════════════════════════════════════════════
+TESTING
+═══════════════════════════════════════════════════════════════════════════════
+
+using NXCadAgent.Tests;
+
+AdvancedCadTest test = new AdvancedCadTest();
+
+// Run all tests
+test.RunAllTests();
+
+// Run individual tests
+test.Test1_CreateFillet();
+test.Test4_PlateWithHoles();
+test.Test12_PlateAndBoltAssembly();
+
+═══════════════════════════════════════════════════════════════════════════════
+KEY FEATURES
+═══════════════════════════════════════════════════════════════════════════════
+
+✓ Advanced features: fillet, chamfer, pattern, cylinder
+✓ Extended plate: optional holes, fillets, patterns
+✓ Assembly: create, add components, position
+✓ Templates: plate, shaft, block, bolt
+✓ Pipeline: multi-step execution with safe ordering
+✓ Drafting: auto-generate drawings with views
+✓ Chaining: sequential operations work reliably
+✓ Logging: full pipeline visibility
+
+═══════════════════════════════════════════════════════════════════════════════
+END OF QUICK REFERENCE
+═══════════════════════════════════════════════════════════════════════════════

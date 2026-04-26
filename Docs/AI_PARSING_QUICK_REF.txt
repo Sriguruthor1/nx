@@ -1,0 +1,141 @@
+========================================
+AI PARSING LAYER - QUICK REFERENCE
+========================================
+
+QUICK START
+-----------
+
+// 1. Initialize
+EnhancedAIParser parser = new EnhancedAIParser(useAI: true);
+CommandExecutor executor = new CommandExecutor();
+
+// 2. Parse
+ParsedCommand parsed = parser.ParseToJson("create plate 100x50x10");
+
+// 3. Execute
+ExecutionResult result = executor.Execute(parsed);
+
+
+EXAMPLE COMMANDS
+----------------
+
+"create plate 100x50x10"
+→ { "intent": "create_plate", "length": 100, "width": 50, "height": 10 }
+
+"hole diameter 10"
+→ { "intent": "create_hole", "diameter": 10 }
+
+"rectangle 80x40"
+→ { "intent": "sketch_rectangle", "length": 80, "width": 40 }
+
+"extrude 15"
+→ { "intent": "extrude", "height": 15 }
+
+
+KEY CLASSES
+-----------
+
+EnhancedAIParser
+  - ParseToJson(string) → ParsedCommand
+  - Converts text to JSON
+  - AI + fallback
+
+CommandExecutor
+  - Execute(ParsedCommand) → ExecutionResult
+  - Executes NX operations
+  - Validates parameters
+
+ParsedCommand
+  - Intent, Length, Width, Height, Diameter
+  - ToJson() → string
+  - ToCadCommand() → CadCommand
+
+ExecutionResult
+  - Success, Message, ErrorMessage
+  - CreatedFeature
+
+
+ARCHITECTURE
+------------
+
+User Input
+    ↓
+EnhancedAIParser (AI Layer)
+    ↓
+ParsedCommand (JSON Data)
+    ↓
+CommandExecutor (Application Layer)
+    ↓
+NX CAD Operations
+
+
+RULES
+-----
+
+✓ AI only returns data (JSON)
+✓ AI never calls NX directly
+✓ Application layer executes
+✓ Fallback always available
+✓ Validation at every step
+
+
+TESTING
+-------
+
+// Test without AI
+AIParsingLayerTest.RunTest();
+
+// Test with AI
+AIParsingLayerTest.RunTestWithAI();
+
+// Demo JSON output
+AIParsingLayerTest.DemonstrateJsonOutput();
+
+
+ERROR HANDLING
+--------------
+
+// Check parsing
+if (!parsed.IsValid)
+{
+    Console.WriteLine(parsed.ErrorMessage);
+    return;
+}
+
+// Check execution
+if (!result.Success)
+{
+    Console.WriteLine(result.ErrorMessage);
+    return;
+}
+
+
+ENABLE/DISABLE AI
+-----------------
+
+// With AI
+EnhancedAIParser parser = new EnhancedAIParser(useAI: true);
+
+// Without AI (fallback only)
+EnhancedAIParser parser = new EnhancedAIParser(useAI: false);
+
+
+SUPPORTED INTENTS
+-----------------
+
+create_plate     → length, width, height
+create_hole      → diameter
+sketch_rectangle → length, width
+extrude          → height
+
+
+FILES
+-----
+
+AI/EnhancedAIParser.cs
+Application/CommandExecutor.cs
+Tests/AIParsingLayerTest.cs
+Docs/AI_PARSING_LAYER.txt
+
+
+========================================

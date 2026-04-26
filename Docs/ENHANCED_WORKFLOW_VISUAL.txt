@@ -1,0 +1,369 @@
+========================================
+ENHANCED WORKFLOW ENGINE - VISUAL DIAGRAM
+========================================
+
+
+COMPLETE FLOW
+=============
+
+┌─────────────────────────────────────────────────────────────────┐
+│                                                                   │
+│                         USER INPUT                                │
+│                                                                   │
+│        "plate 100x50x10 with 4 holes and fillet"                 │
+│                                                                   │
+└───────────────────────────────┬─────────────────────────────────┘
+                                │
+                                ▼
+┌─────────────────────────────────────────────────────────────────┐
+│                                                                   │
+│                  ENHANCED WORKFLOW ENGINE                         │
+│                                                                   │
+│   ┌───────────────────────────────────────────────────────┐     │
+│   │                                                       │     │
+│   │  PHASE 1: PARSE MULTI-STEP COMMAND                   │     │
+│   │                                                       │     │
+│   │  Input: "plate 100x50x10 with 4 holes and fillet"    │     │
+│   │                                                       │     │
+│   │  Detect Keywords:                                    │     │
+│   │    ✓ "plate"  → create_plate                         │     │
+│   │    ✓ "holes"  → create_holes                         │     │
+│   │    ✓ "fillet" → create_fillet                        │     │
+│   │                                                       │     │
+│   │  Extract Parameters:                                 │     │
+│   │    ✓ Dimensions: 100, 50, 10                         │     │
+│   │    ✓ Hole count: 4                                   │     │
+│   │    ✓ Fillet radius: 2 (default)                      │     │
+│   │                                                       │     │
+│   │  Output: 3 ParsedCommand objects                     │     │
+│   │                                                       │     │
+│   └───────────────────────────────────────────────────────┘     │
+│                                │                                 │
+│                                ▼                                 │
+│   ┌───────────────────────────────────────────────────────┐     │
+│   │                                                       │     │
+│   │  PHASE 2: BUILD WORKFLOW STEPS                       │     │
+│   │                                                       │     │
+│   │  Step 1:                                             │     │
+│   │    Command: create_plate                             │     │
+│   │    Description: "Create plate 100x50x10mm"           │     │
+│   │    Status: Pending                                   │     │
+│   │                                                       │     │
+│   │  Step 2:                                             │     │
+│   │    Command: create_holes                             │     │
+│   │    Description: "Add 4 hole(s) diameter 10mm"        │     │
+│   │    Status: Pending                                   │     │
+│   │                                                       │     │
+│   │  Step 3:                                             │     │
+│   │    Command: create_fillet                            │     │
+│   │    Description: "Add fillet radius 2mm"              │     │
+│   │    Status: Pending                                   │     │
+│   │                                                       │     │
+│   └───────────────────────────────────────────────────────┘     │
+│                                │                                 │
+│                                ▼                                 │
+│   ┌───────────────────────────────────────────────────────┐     │
+│   │                                                       │     │
+│   │  PHASE 3: EXECUTE STEPS SEQUENTIALLY                 │     │
+│   │                                                       │     │
+│   │  ┌─────────────────────────────────────────────┐     │     │
+│   │  │ Step 1: Create plate 100x50x10mm            │     │     │
+│   │  │ Status: Running ▶                           │     │     │
+│   │  │ Execute: PlateService.CreatePlate()         │     │     │
+│   │  │ Result: Success ✓                           │     │     │
+│   │  │ Log: "[10:30:15] ✓ Step 1 completed"        │     │     │
+│   │  └─────────────────────────────────────────────┘     │     │
+│   │                      │                               │     │
+│   │                      ▼                               │     │
+│   │  ┌─────────────────────────────────────────────┐     │     │
+│   │  │ Step 2: Add 4 hole(s) diameter 10mm         │     │     │
+│   │  │ Status: Running ▶                           │     │     │
+│   │  │ Execute: HoleService.CreateHole() x4        │     │     │
+│   │  │ Result: Success ✓                           │     │     │
+│   │  │ Log: "[10:30:16] ✓ Step 2 completed"        │     │     │
+│   │  └─────────────────────────────────────────────┘     │     │
+│   │                      │                               │     │
+│   │                      ▼                               │     │
+│   │  ┌─────────────────────────────────────────────┐     │     │
+│   │  │ Step 3: Add fillet radius 2mm               │     │     │
+│   │  │ Status: Running ▶                           │     │     │
+│   │  │ Execute: FeatureBuilderService.CreateFillet()│    │     │
+│   │  │ Result: Success ✓                           │     │     │
+│   │  │ Log: "[10:30:17] ✓ Step 3 completed"        │     │     │
+│   │  └─────────────────────────────────────────────┘     │     │
+│   │                                                       │     │
+│   └───────────────────────────────────────────────────────┘     │
+│                                │                                 │
+│                                ▼                                 │
+│   ┌───────────────────────────────────────────────────────┐     │
+│   │                                                       │     │
+│   │  PHASE 4: RETURN RESULTS                             │     │
+│   │                                                       │     │
+│   │  WorkflowResult:                                     │     │
+│   │    Success: true                                     │     │
+│   │    TotalSteps: 3                                     │     │
+│   │    CompletedSteps: 3                                 │     │
+│   │    FailedSteps: 0                                    │     │
+│   │                                                       │     │
+│   │  Steps:                                              │     │
+│   │    [1] ✓ Create plate 100x50x10mm                    │     │
+│   │    [2] ✓ Add 4 hole(s) diameter 10mm                 │     │
+│   │    [3] ✓ Add fillet radius 2mm                       │     │
+│   │                                                       │     │
+│   │  StepLog: [15 entries with timestamps]              │     │
+│   │                                                       │     │
+│   └───────────────────────────────────────────────────────┘     │
+│                                                                   │
+└─────────────────────────────────────────────────────────────────┘
+                                │
+                                ▼
+┌─────────────────────────────────────────────────────────────────┐
+│                                                                   │
+│                      WORKFLOW RESULT                              │
+│                                                                   │
+│  ✓ Workflow completed successfully                               │
+│  ✓ 3/3 steps completed                                           │
+│  ✓ All features created in NX                                    │
+│                                                                   │
+└─────────────────────────────────────────────────────────────────┘
+
+
+STEP-BY-STEP EXECUTION
+=======================
+
+Prepare Phase:
+--------------
+┌─────────────────────────────────────┐
+│  PrepareWorkflow(input)             │
+│                                     │
+│  Returns: List<WorkflowStep>       │
+│    [1] ○ Create plate               │
+│    [2] ○ Add holes                  │
+│    [3] ○ Add fillet                 │
+└─────────────────────────────────────┘
+
+Execute Phase:
+--------------
+┌─────────────────────────────────────┐
+│  ExecuteNextStep()                  │
+│                                     │
+│  [1] ▶ Create plate                 │
+│  [2] ○ Add holes                    │
+│  [3] ○ Add fillet                   │
+│                                     │
+│  Returns: StepResult                │
+│    Success: true                    │
+│    HasMoreSteps: true               │
+└─────────────────────────────────────┘
+              │
+              ▼
+┌─────────────────────────────────────┐
+│  ExecuteNextStep()                  │
+│                                     │
+│  [1] ✓ Create plate                 │
+│  [2] ▶ Add holes                    │
+│  [3] ○ Add fillet                   │
+│                                     │
+│  Returns: StepResult                │
+│    Success: true                    │
+│    HasMoreSteps: true               │
+└─────────────────────────────────────┘
+              │
+              ▼
+┌─────────────────────────────────────┐
+│  ExecuteNextStep()                  │
+│                                     │
+│  [1] ✓ Create plate                 │
+│  [2] ✓ Add holes                    │
+│  [3] ▶ Add fillet                   │
+│                                     │
+│  Returns: StepResult                │
+│    Success: true                    │
+│    HasMoreSteps: false              │
+└─────────────────────────────────────┘
+
+
+ACTION QUEUE FLOW
+==================
+
+┌──────────────┐
+│ User Input   │
+└──────┬───────┘
+       │
+       ▼
+┌──────────────────────────────┐
+│ Parse Multi-Step Command     │
+│                              │
+│ Output: List<ParsedCommand>  │
+│   - create_plate             │
+│   - create_holes             │
+│   - create_fillet            │
+└──────┬───────────────────────┘
+       │
+       ▼
+┌──────────────────────────────┐
+│ Build Workflow Steps         │
+│                              │
+│ Output: List<WorkflowStep>   │
+│   [1] Create plate           │
+│   [2] Add holes              │
+│   [3] Add fillet             │
+└──────┬───────────────────────┘
+       │
+       ▼
+┌──────────────────────────────┐
+│ Action Queue                 │
+│                              │
+│ Queue:                       │
+│   1. PlateService.Create()   │
+│   2. HoleService.Create()    │
+│   3. FeatureBuilder.Fillet() │
+└──────┬───────────────────────┘
+       │
+       ▼
+┌──────────────────────────────┐
+│ Sequential Execution         │
+│                              │
+│ Execute → Log → Next         │
+│ Execute → Log → Next         │
+│ Execute → Log → Done         │
+└──────┬───────────────────────┘
+       │
+       ▼
+┌──────────────────────────────┐
+│ Workflow Result              │
+│                              │
+│ Success: true                │
+│ Steps: 3/3 completed         │
+│ Log: Complete history        │
+└──────────────────────────────┘
+
+
+ERROR HANDLING FLOW
+====================
+
+Normal Flow:
+------------
+[1] ○ → ▶ → ✓
+[2] ○ → ▶ → ✓
+[3] ○ → ▶ → ✓
+Result: Success
+
+Error Flow:
+-----------
+[1] ○ → ▶ → ✓
+[2] ○ → ▶ → ✗ (Error!)
+[3] ○ (Not executed)
+Result: Failed (1/3 completed)
+
+
+STEP STATUS PROGRESSION
+========================
+
+Pending (○)
+    │
+    ▼
+Running (▶)
+    │
+    ├─ Success → Completed (✓)
+    │
+    └─ Error → Failed (✗)
+
+
+INTEGRATION DIAGRAM
+===================
+
+┌─────────────────────────────────────────────────────────┐
+│                    USER INPUT                            │
+│         "plate with holes and fillet"                    │
+└────────────────────┬────────────────────────────────────┘
+                     │
+                     ▼
+┌─────────────────────────────────────────────────────────┐
+│              EnhancedAIParser                            │
+│         (Text → ParsedCommand)                           │
+└────────────────────┬────────────────────────────────────┘
+                     │
+                     ▼
+┌─────────────────────────────────────────────────────────┐
+│         EnhancedWorkflowEngine                           │
+│    (Multi-step execution + Action queue)                 │
+└────────────────────┬────────────────────────────────────┘
+                     │
+                     ▼
+┌─────────────────────────────────────────────────────────┐
+│            CommandExecutor                               │
+│         (Execute each command)                           │
+└────────────────────┬────────────────────────────────────┘
+                     │
+                     ▼
+┌─────────────────────────────────────────────────────────┐
+│          Domain Services                                 │
+│  (PlateService, HoleService, etc.)                       │
+└────────────────────┬────────────────────────────────────┘
+                     │
+                     ▼
+┌─────────────────────────────────────────────────────────┐
+│                  NX CAD                                  │
+│           (Features created)                             │
+└─────────────────────────────────────────────────────────┘
+
+
+EXAMPLE: COMPLEX WORKFLOW
+==========================
+
+Input:
+------
+"plate 150x100x12 with 4 holes diameter 10 and fillet radius 3 and chamfer distance 2"
+
+Parsing:
+--------
+┌─────────────────────────────────────┐
+│ Detected: plate, holes, fillet,     │
+│           chamfer                   │
+│                                     │
+│ Extracted: 150, 100, 12, 4, 10,     │
+│            3, 2                     │
+└─────────────────────────────────────┘
+
+Steps:
+------
+[1] Create plate 150x100x12mm
+[2] Add 4 hole(s) diameter 10mm
+[3] Add fillet radius 3mm
+[4] Add chamfer distance 2mm
+
+Execution:
+----------
+[1] ○ → ▶ → ✓ Create plate
+[2] ○ → ▶ → ✓ Add holes
+[3] ○ → ▶ → ✓ Add fillet
+[4] ○ → ▶ → ✓ Add chamfer
+
+Result:
+-------
+✓ Success (4/4 completed)
+
+
+BENEFITS VISUALIZATION
+=======================
+
+Single Command Input:
+  "plate with holes and fillet"
+           │
+           ▼
+    ┌──────────────┐
+    │ Workflow     │
+    │ Engine       │
+    └──────────────┘
+           │
+           ├─→ Create plate
+           ├─→ Add holes
+           └─→ Add fillet
+           
+Result: Complete CAD model
+
+
+========================================
+END OF VISUAL DIAGRAM
+========================================

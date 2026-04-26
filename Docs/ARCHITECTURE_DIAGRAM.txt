@@ -1,0 +1,170 @@
+========================================
+CLEAN ARCHITECTURE DIAGRAM
+========================================
+
+┌─────────────────────────────────────────────────────────────┐
+│                         USER INPUT                          │
+│              "create plate 100x50x10"                       │
+└─────────────────────────────────────────────────────────────┘
+                            ↓
+┌─────────────────────────────────────────────────────────────┐
+│                       AI LAYER                              │
+│  ┌───────────────────────────────────────────────────┐     │
+│  │ AIParser.cs                                       │     │
+│  │ - Parse natural language                          │     │
+│  │ - Extract parameters                              │     │
+│  │ - Convert to JSON                                 │     │
+│  └───────────────────────────────────────────────────┘     │
+│  Output: {"intent":"create_plate","length":100,...}        │
+└─────────────────────────────────────────────────────────────┘
+                            ↓
+┌─────────────────────────────────────────────────────────────┐
+│                   APPLICATION LAYER                         │
+│  ┌───────────────────────────────────────────────────┐     │
+│  │ CommandEngine.cs                                  │     │
+│  │ - Route commands                                  │     │
+│  │ - Validate input                                  │     │
+│  │ - Call domain services                            │     │
+│  └───────────────────────────────────────────────────┘     │
+└─────────────────────────────────────────────────────────────┘
+                            ↓
+┌─────────────────────────────────────────────────────────────┐
+│                     DOMAIN LAYER                            │
+│  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐     │
+│  │PlateService  │  │SketchService │  │ExtrudeService│     │
+│  │              │  │              │  │              │     │
+│  │CreatePlate() │  │CreateSketch  │  │ExtrudeBody() │     │
+│  │              │  │Rectangle()   │  │              │     │
+│  └──────────────┘  └──────────────┘  └──────────────┘     │
+│                                                             │
+│  ┌──────────────┐                                          │
+│  │HoleService   │                                          │
+│  │              │                                          │
+│  │CreateHole()  │                                          │
+│  └──────────────┘                                          │
+│                                                             │
+│  BUSINESS LOGIC - NO NX API CALLS HERE                     │
+└─────────────────────────────────────────────────────────────┘
+                            ↓
+┌─────────────────────────────────────────────────────────────┐
+│                  INFRASTRUCTURE LAYER                       │
+│  ┌───────────────────────────────────────────────────┐     │
+│  │ NXWrapper.cs                                      │     │
+│  │                                                   │     │
+│  │ - GetXYPlane()                                    │     │
+│  │ - CreateSketch()                                  │     │
+│  │ - ActivateSketch()                                │     │
+│  │ - CreateRectangleLines()                          │     │
+│  │ - ApplyConstraints()                              │     │
+│  │ - FinishSketch()                                  │     │
+│  │ - CreateExtrudeBuilder()                          │     │
+│  │ - SetExtrudeDirection()                           │     │
+│  │ - SetExtrudeHeight()                              │     │
+│  │ - CommitExtrude()                                 │     │
+│  │ - CreateCircle()                                  │     │
+│  │ - CreatePocket()                                  │     │
+│  │ - RefreshDisplay()                                │     │
+│  │                                                   │     │
+│  │ ALL NXOPEN API CALLS ISOLATED HERE                │     │
+│  └───────────────────────────────────────────────────┘     │
+└─────────────────────────────────────────────────────────────┘
+                            ↓
+┌─────────────────────────────────────────────────────────────┐
+│                      NXOPEN API                             │
+│  - Session                                                  │
+│  - Part                                                     │
+│  - Sketch                                                   │
+│  - Feature                                                  │
+│  - UFSession                                                │
+└─────────────────────────────────────────────────────────────┘
+                            ↓
+┌─────────────────────────────────────────────────────────────┐
+│                      NX DISPLAY                             │
+│              [3D Model Visible in Viewport]                 │
+└─────────────────────────────────────────────────────────────┘
+
+
+========================================
+LAYER RESPONSIBILITIES
+========================================
+
+AI LAYER
+--------
+✓ Parse natural language
+✓ Extract parameters
+✓ Convert to structured JSON
+✗ NO CAD logic
+✗ NO NX API calls
+
+APPLICATION LAYER
+-----------------
+✓ Route commands
+✓ Validate input
+✓ Orchestrate domain services
+✗ NO CAD logic
+✗ NO NX API calls
+
+DOMAIN LAYER
+------------
+✓ CAD business logic
+✓ Workflow sequences
+✓ Reusable functions
+✗ NO NX API calls (use Infrastructure)
+
+INFRASTRUCTURE LAYER
+--------------------
+✓ ALL NXOpen API calls
+✓ Low-level NX operations
+✓ Error handling for API
+✗ NO business logic
+
+========================================
+DATA FLOW EXAMPLE
+========================================
+
+Input: "create plate 100x50x10"
+
+1. AI Layer
+   → Parse: intent="create_plate"
+   → Extract: length=100, width=50, height=10
+   → Output: CadCommand object
+
+2. Application Layer
+   → Validate: all dimensions > 0
+   → Route: call PlateService.CreatePlate()
+
+3. Domain Layer
+   → PlateService calls SketchService
+   → SketchService calls NXWrapper
+   → PlateService calls ExtrudeService
+   → ExtrudeService calls NXWrapper
+
+4. Infrastructure Layer
+   → NXWrapper.GetXYPlane()
+   → NXWrapper.CreateSketch()
+   → NXWrapper.CreateRectangleLines()
+   → NXWrapper.FinishSketch()
+   → NXWrapper.CreateExtrudeBuilder()
+   → NXWrapper.CommitExtrude()
+   → NXWrapper.RefreshDisplay()
+
+5. NX Display
+   → Rectangle sketch visible
+   → Extruded body visible
+   → View refreshed
+
+========================================
+BENEFITS OF THIS ARCHITECTURE
+========================================
+
+✓ Separation of concerns
+✓ Easy to test each layer
+✓ Easy to extend
+✓ Reusable components
+✓ Clear dependencies
+✓ No mixed logic
+✓ Production-ready
+✓ Maintainable
+✓ Scalable
+
+========================================

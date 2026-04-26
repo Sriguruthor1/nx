@@ -1,0 +1,417 @@
+================================================================================
+PRODUCTION-GRADE SYSTEM - QUICK REFERENCE
+================================================================================
+
+HYBRID PARSER - Enhanced Parsing
+================================================================================
+
+BASIC USAGE:
+------------
+using NXCadAgent.AI;
+using NXCadAgent.Core.Interfaces;
+
+IAIService aiService = new AIService();
+HybridParser parser = new HybridParser(aiService, useAIFallback: true);
+
+// Parse command
+CadCommand cmd = parser.Parse("create plate 100x50x10");
+
+SUPPORTED FORMATS:
+------------------
+✓ "100x50x10"                          → Dimensions with 'x'
+✓ "100 50 10"                          → Space-separated
+✓ "length 100 width 50 height 10"     → Keyword-based
+✓ "l:100 w:50 h:10"                    → Shorthand
+
+EXAMPLES:
+---------
+parser.Parse("create plate 100x50x10")     → create_plate (100, 50, 10)
+parser.Parse("hole diameter 10")           → create_hole (diameter=10)
+parser.Parse("rectangle 100x50")           → sketch_rectangle (100, 50)
+parser.Parse("fillet radius 2")            → fillet (radius=2)
+
+================================================================================
+TRANSACTION SYSTEM - Safe Rollback
+================================================================================
+
+BASIC USAGE:
+------------
+using NXCadAgent.Application;
+
+TransactionManager txMgr = TransactionManager.Instance;
+
+// Method 1: Manual control
+Transaction tx = txMgr.BeginTransaction("Create Plate");
+try {
+    Sketch sketch = sketchService.CreateSketchRectangle(100, 50);
+    txMgr.TrackCreated(sketch);
+    
+    Feature feature = extrudeService.ExtrudeBody(sketch, 10);
+    txMgr.TrackCreated(feature);
+    
+    txMgr.Commit();
+}
+catch (Exception ex) {
+    txMgr.Rollback(ex.Message);
+    throw;
+}
+
+// Method 2: Auto-commit/rollback
+txMgr.ExecuteInTransaction("Create Plate", () => {
+    Sketch sketch = sketchService.CreateSketchRectangle(100, 50);
+    txMgr.TrackCreated(sketch);
+    
+    Feature feature = extrudeService.ExtrudeBody(sketch, 10);
+    txMgr.TrackCreated(feature);
+});
+
+TRACKING OBJECTS:
+-----------------
+txMgr.TrackCreated(nxObject);    // Track for rollback
+txMgr.TrackModified(nxObject);   // Track modifications
+
+QUERIES:
+--------
+bool active = txMgr.IsTransactionActive;
+int depth = txMgr.TransactionDepth;
+Transaction current = txMgr.CurrentTransaction;
+
+================================================================================
+CONTEXT MANAGER - Scope & Expiry
+================================================================================
+
+BASIC USAGE:
+------------
+using NXCadAgent.Application;
+
+ContextManager ctx = ContextManager.Instance;
+
+// Set expiry (default 30 minutes)
+ctx.SetContextExpiry(TimeSpan.FromMinutes(15));
+
+// Begin scope
+ctx.BeginScope("PlateWorkflow");
+
+// Store dimensions
+ctx.StoreDimension("PlateLength", 100);
+ctx.StoreDimension("PlateWidth", 50);
+
+// Retrieve dimensions
+double length = ctx.GetDimension("PlateLength", 100); // default=100
+
+// Check expiry
+if (ctx.IsContextExpired()) {
+    ctx.ClearDimensions();
+}
+
+// End scope
+ctx.EndScope(clearContext: false);
+
+PART TRACKING:
+--------------
+Part workPart = session.Parts.Work;
+ctx.ResetOnNewPart(workPart);  // Auto-reset on part change
+
+QUERIES:
+--------
+string scope = ctx.CurrentScope;
+Part tracked = ctx.TrackedPart;
+bool expired = ctx.IsContextExpired();
+
+================================================================================
+NX SAFETY LAYER - Validation
+================================================================================
+
+BASIC USAGE:
+------------
+using NXCadAgent.Infrastructure;
+
+NXWrapper wrapper = new NXWrapper();
+
+// Check before operations
+wrapper.EnsureNXReady();  // Throws if not ready
+
+// Safe queries
+bool sessionValid = wrapper.IsSessionValid();
+bool hasWorkPart = wrapper.HasWorkPart();
+
+// All methods now validate automatically
+Plane plane = wrapper.GetXYPlane();           // Validates session first
+Sketch sketch = wrapper.CreateSketch(plane);  // Validates plane not null
+
+ERROR HANDLING:
+---------------
+try {
+    wrapper.EnsureNXReady();
+    // Your operations
+}
+catch (InvalidOperationException ex) {
+    // Handle: "No work part loaded"
+}
+
+================================================================================
+DRY RUN ENGINE - Preview Mode
+================================================================================
+
+BASIC USAGE:
+------------
+using NXCadAgent.Application;
+
+DryRunEngine dryRun = new DryRunEngine();
+
+// Parse workflow
+List<CadAction> actions = workflowEngine.ParseMultiStepCommand("create plate 100x50x10");
+
+// Simulate without executing
+DryRunResult result = dryRun.SimulateWorkflow(actions, "PlateWorkflow");
+
+// Check results
+if (result.Success) {
+    Console.WriteLine($"Simulated {result.SimulatedSteps} steps");
+    Console.WriteLine($"Warnings: {result.ValidationWarnings}");
+    
+    // Show log
+    foreach (string line in result.SimulationLog) {
+        Console.WriteLine(line);
+    }
+    
+    // Execute if validation passed
+    if (result.ValidationWarnings == 0) {
+        workflowEngine.ExecuteWorkflow(actions);
+    }
+}
+
+EXECUTION PLAN:
+---------------
+string plan = dryRun.GenerateExecutionPlan(actions);
+Console.WriteLine(plan);
+
+================================================================================
+WORKFLOW ENGINE - Isolated Execution
+================================================================================
+
+BASIC USAGE:
+------------
+using NXCadAgent.Application;
+using NXCadAgent.Core.Interfaces;
+
+IWorkflowEngine engine = new WorkflowEngine();
+
+// Parse command
+List<CadAction> actions = engine.ParseMultiStepCommand("create plate 100x50x10 with holes");
+
+// Execute with transaction support
+WorkflowResult result = engine.ExecuteWorkflow(actions, "PlateWithHoles");
+
+// Check results
+if (result.Success) {
+    Console.WriteLine($"Completed {result.CompletedSteps}/{result.TotalSteps} steps");
+}
+else {
+    Console.WriteLine($"Failed: {result.ErrorMessage}");
+    Console.WriteLine($"Failed steps: {result.FailedSteps}");
+}
+
+// Show feedback
+foreach (string msg in result.FeedbackMessages) {
+    Console.WriteLine(msg);
+}
+
+STEP STATUS:
+------------
+foreach (WorkflowStep step in result.Steps) {
+    Console.WriteLine($"{step.StepNumber}. {step.Action.Type} - {step.Status}");
+    if (step.Status == StepStatus.Failed) {
+        Console.WriteLine($"   Error: {step.ErrorMessage}");
+    }
+}
+
+================================================================================
+ERROR HANDLING - Custom Exceptions
+================================================================================
+
+BASIC USAGE:
+------------
+using NXCadAgent.Core.Errors;
+
+try {
+    // Your operations
+}
+catch (ValidationError ex) {
+    Console.WriteLine($"Validation failed: {ex.ParameterName} = {ex.InvalidValue}");
+    Console.WriteLine($"Reason: {ex.Message}");
+}
+catch (NXExecutionError ex) {
+    Console.WriteLine($"NX operation failed: {ex.NXOperation}");
+    Console.WriteLine($"Error: {ex.Message}");
+    if (ex.NXErrorCode != null) {
+        Console.WriteLine($"Code: {ex.NXErrorCode}");
+    }
+}
+catch (AIParseError ex) {
+    Console.WriteLine($"Parse failed: {ex.UserInput}");
+    Console.WriteLine($"Provider: {ex.AIProvider}");
+}
+catch (TransactionError ex) {
+    Console.WriteLine($"Transaction error: {ex.TransactionName}");
+    Console.WriteLine($"Critical: {ex.Message}");
+}
+catch (WorkflowError ex) {
+    Console.WriteLine($"Workflow failed: {ex.WorkflowName}");
+    Console.WriteLine($"Failed at step: {ex.FailedStep}");
+}
+catch (CadException ex) {
+    Console.WriteLine($"[{ex.Severity}] {ex.Operation}: {ex.Message}");
+}
+
+THROWING ERRORS:
+----------------
+// Validation error
+if (length <= 0) {
+    throw new ValidationError("Length", length, "must be positive");
+}
+
+// NX execution error
+try {
+    // NX operation
+}
+catch (Exception ex) {
+    throw new NXExecutionError("CreateSketch", ex.Message);
+}
+
+// AI parse error
+if (string.IsNullOrEmpty(result)) {
+    throw new AIParseError(userInput, "Gemini", "Empty response");
+}
+
+// Transaction error
+if (!txMgr.IsTransactionActive) {
+    throw new TransactionError("MyTransaction", "No active transaction");
+}
+
+// Workflow error
+if (step.Status == StepStatus.Failed) {
+    throw new WorkflowError(workflowName, stepNumber, "Step execution failed");
+}
+
+================================================================================
+COMPLETE WORKFLOW EXAMPLE
+================================================================================
+
+using NXCadAgent.AI;
+using NXCadAgent.Application;
+using NXCadAgent.Core.Interfaces;
+using NXCadAgent.Core.Errors;
+
+public class ProductionWorkflow
+{
+    private readonly HybridParser _parser;
+    private readonly IWorkflowEngine _workflowEngine;
+    private readonly DryRunEngine _dryRunEngine;
+    private readonly TransactionManager _txMgr;
+    private readonly ContextManager _context;
+    
+    public ProductionWorkflow()
+    {
+        IAIService aiService = new AIService();
+        _parser = new HybridParser(aiService, useAIFallback: true);
+        _workflowEngine = new WorkflowEngine();
+        _dryRunEngine = new DryRunEngine();
+        _txMgr = TransactionManager.Instance;
+        _context = ContextManager.Instance;
+    }
+    
+    public void ExecuteCommand(string userInput)
+    {
+        try
+        {
+            // 1. Parse command
+            CadCommand cmd = _parser.Parse(userInput);
+            Logger.Log($"Parsed: {cmd.Intent}");
+            
+            // 2. Parse into workflow actions
+            List<CadAction> actions = _workflowEngine.ParseMultiStepCommand(userInput);
+            
+            // 3. Dry run (preview)
+            DryRunResult dryRun = _dryRunEngine.SimulateWorkflow(actions, "UserCommand");
+            if (!dryRun.Success || dryRun.ValidationWarnings > 0)
+            {
+                Logger.LogWarning($"Dry run warnings: {dryRun.ValidationWarnings}");
+                // Show warnings to user, ask for confirmation
+            }
+            
+            // 4. Set context scope
+            _context.BeginScope("UserCommand");
+            _context.SetContextExpiry(TimeSpan.FromMinutes(15));
+            
+            // 5. Execute with transaction
+            WorkflowResult result = _workflowEngine.ExecuteWorkflow(actions, "UserCommand");
+            
+            // 6. Check results
+            if (result.Success)
+            {
+                Logger.LogSuccess($"Workflow completed: {result.CompletedSteps} steps");
+            }
+            else
+            {
+                Logger.LogError($"Workflow failed: {result.ErrorMessage}");
+            }
+            
+            // 7. End scope
+            _context.EndScope(clearContext: false);
+        }
+        catch (ValidationError ex)
+        {
+            Logger.LogError($"Validation: {ex.Message}");
+            // Show user-friendly error
+        }
+        catch (AIParseError ex)
+        {
+            Logger.LogError($"Parse failed: {ex.Message}");
+            // Suggest correct format
+        }
+        catch (NXExecutionError ex)
+        {
+            Logger.LogError($"NX error: {ex.Message}");
+            // Check NX state
+        }
+        catch (WorkflowError ex)
+        {
+            Logger.LogError($"Workflow error: {ex.Message}");
+            // Show failed step
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError($"Unexpected error: {ex.Message}");
+            // Emergency cleanup
+            _txMgr.ClearAll();
+            _context.ClearContext();
+        }
+    }
+}
+
+================================================================================
+BEST PRACTICES
+================================================================================
+
+1. ALWAYS use transactions for multi-step operations
+2. ALWAYS set context scope for workflows
+3. ALWAYS use dry run for user-initiated commands
+4. ALWAYS validate with EnsureNXReady() before NX operations
+5. ALWAYS catch specific exceptions (ValidationError, NXExecutionError, etc.)
+6. ALWAYS track created objects in transactions
+7. ALWAYS end scopes in finally blocks
+8. ALWAYS check context expiry for long-running operations
+
+================================================================================
+PERFORMANCE TIPS
+================================================================================
+
+1. Use HybridParser with AI fallback disabled for batch operations
+2. Set shorter context expiry for high-frequency operations
+3. Clear executed features cache periodically
+4. Use nested transactions sparingly (max 3-5 levels)
+5. Batch similar operations in single transaction
+6. Use dry run only for user-initiated commands (not automated)
+
+================================================================================

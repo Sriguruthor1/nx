@@ -1,0 +1,333 @@
+╔════════════════════════════════════════════════════════════════════════════╗
+║                                                                            ║
+║         STEP 5: INTELLIGENT AUTOMATION - QUICK REFERENCE                   ║
+║                                                                            ║
+╚════════════════════════════════════════════════════════════════════════════╝
+
+═══════════════════════════════════════════════════════════════════════════════
+CONTEXT MANAGER
+═══════════════════════════════════════════════════════════════════════════════
+
+using NXCadAgent.Application;
+
+ContextManager context = ContextManager.Instance;
+
+// Store dimensions
+context.StoreDimension("PlateLength", 100);
+context.StoreDimension("PlateWidth", 50);
+context.StoreDimension("HoleDiameter", 10);
+
+// Retrieve dimensions
+double length = context.GetDimension("PlateLength", 100);
+double diameter = context.GetDimension("HoleDiameter", 10);
+
+// Store parameters
+context.StoreParameter("PartName", "Plate1");
+string name = context.GetParameter<string>("PartName", "Default");
+
+// Record operation
+context.RecordOperation("CreatePlate", "create plate 100x50x10");
+
+// Infer dimensions
+var inferred = context.InferDimensions("holes");
+// Returns: { "Diameter": 10, "Depth": 10 }
+
+// Check if follow-up is possible
+bool canAddHoles = context.CanPerformFollowUp("holes");
+
+// Get context summary
+string summary = context.GetContextSummary();
+Console.WriteLine(summary);
+
+// Clear context
+context.ClearContext();
+
+═══════════════════════════════════════════════════════════════════════════════
+ACTION QUEUE
+═══════════════════════════════════════════════════════════════════════════════
+
+using NXCadAgent.Application;
+
+ActionQueue queue = new ActionQueue();
+
+// Create action
+CadAction action = new CadAction
+{
+    Type = "CreatePlate",
+    Description = "Create plate 100x50x10",
+    Parameters = new Dictionary<string, object>
+    {
+        { "Length", 100 },
+        { "Width", 50 },
+        { "Height", 10 }
+    },
+    StopOnError = true,
+    ExecuteDelegate = () =>
+    {
+        PlateService service = new PlateService();
+        service.CreatePlate(100, 50, 10);
+    }
+};
+
+// Enqueue actions
+queue.Enqueue(action);
+
+// Execute all
+ActionQueueResult result = queue.ExecuteAll();
+Console.WriteLine($"Success: {result.SuccessfulActions}/{result.TotalActions}");
+
+// Execute one at a time
+bool success = queue.ExecuteNext();
+
+// Query queue
+int count = queue.Count;
+bool isEmpty = queue.IsEmpty;
+List<CadAction> queued = queue.GetQueuedActions();
+
+// Clear queue
+queue.Clear();
+
+═══════════════════════════════════════════════════════════════════════════════
+WORKFLOW ENGINE
+═══════════════════════════════════════════════════════════════════════════════
+
+using NXCadAgent.Application;
+
+WorkflowEngine engine = new WorkflowEngine();
+
+// Parse multi-step command
+string command = "create plate 100x50x10 with 4 holes and fillet edges";
+List<CadAction> actions = engine.ParseMultiStepCommand(command);
+
+// Execute workflow
+WorkflowResult result = engine.ExecuteWorkflow(actions, "MyWorkflow");
+
+// Check result
+Console.WriteLine($"Success: {result.Success}");
+Console.WriteLine($"Completed: {result.CompletedSteps}/{result.TotalSteps}");
+Console.WriteLine($"Failed: {result.FailedSteps}");
+Console.WriteLine($"Skipped: {result.SkippedSteps}");
+
+// Show feedback
+foreach (string msg in result.FeedbackMessages)
+{
+    Console.WriteLine(msg);
+}
+
+// Show steps
+foreach (WorkflowStep step in result.Steps)
+{
+    Console.WriteLine(step.ToString());
+}
+
+// Infer parameters
+var inferred = engine.InferParameters("holes");
+
+// Clear executed features (reset duplicate detection)
+engine.ClearExecutedFeatures();
+
+═══════════════════════════════════════════════════════════════════════════════
+MULTI-STEP COMMAND EXAMPLES
+═══════════════════════════════════════════════════════════════════════════════
+
+// Example 1: Plate with holes
+"create plate 100x50x10 with 4 holes"
+
+Parsed actions:
+  1. CreatePlate (100x50x10)
+  2. AddHoles (count=4)
+
+// Example 2: Plate with holes and fillet
+"create plate 100x50x10 with 4 holes and fillet edges"
+
+Parsed actions:
+  1. CreatePlate (100x50x10)
+  2. AddHoles (count=4)
+  3. Fillet (radius=2)
+
+// Example 3: Plate with chamfer
+"create plate 100x50x10 with chamfer"
+
+Parsed actions:
+  1. CreatePlate (100x50x10)
+  2. Chamfer (distance=1.5)
+
+// Example 4: Plate with pattern
+"create plate 100x50x10 with 4 holes and pattern"
+
+Parsed actions:
+  1. CreatePlate (100x50x10)
+  2. AddHoles (count=4)
+  3. Pattern (2x2)
+
+═══════════════════════════════════════════════════════════════════════════════
+FOLLOW-UP COMMAND WORKFLOW
+═══════════════════════════════════════════════════════════════════════════════
+
+WorkflowEngine engine = new WorkflowEngine();
+ContextManager context = ContextManager.Instance;
+
+// Step 1: Create plate
+var actions1 = engine.ParseMultiStepCommand("create plate 100x50x10");
+engine.ExecuteWorkflow(actions1, "CreatePlate");
+
+// Context now contains:
+// - PlateLength: 100
+// - PlateWidth: 50
+// - PlateHeight: 10
+// - LastOperation: CreatePlate
+
+// Step 2: Add holes (uses context)
+var actions2 = engine.ParseMultiStepCommand("add 4 holes");
+engine.ExecuteWorkflow(actions2, "AddHoles");
+
+// Step 3: Add fillet (uses context)
+var actions3 = engine.ParseMultiStepCommand("add fillet");
+engine.ExecuteWorkflow(actions3, "AddFillet");
+
+═══════════════════════════════════════════════════════════════════════════════
+COMPLETE WORKFLOW EXAMPLE
+═══════════════════════════════════════════════════════════════════════════════
+
+using NXCadAgent.Application;
+using NXCadAgent.Domain;
+
+// Initialize
+WorkflowEngine engine = new WorkflowEngine();
+ContextManager context = ContextManager.Instance;
+
+// Parse command
+string command = "create plate 100x50x10 with 4 holes and fillet edges";
+List<CadAction> actions = engine.ParseMultiStepCommand(command);
+
+Console.WriteLine($"Parsed {actions.Count} actions:");
+foreach (var action in actions)
+{
+    Console.WriteLine($"  - {action.Type}: {action.Description}");
+}
+
+// Execute workflow
+WorkflowResult result = engine.ExecuteWorkflow(actions, "CompleteWorkflow");
+
+// Display results
+Console.WriteLine("\n=== WORKFLOW RESULT ===");
+Console.WriteLine($"Success: {result.Success}");
+Console.WriteLine($"Total Steps: {result.TotalSteps}");
+Console.WriteLine($"Completed: {result.CompletedSteps}");
+Console.WriteLine($"Failed: {result.FailedSteps}");
+Console.WriteLine($"Skipped: {result.SkippedSteps}");
+
+Console.WriteLine("\n=== FEEDBACK ===");
+foreach (string msg in result.FeedbackMessages)
+{
+    Console.WriteLine(msg);
+}
+
+Console.WriteLine("\n=== STEPS ===");
+foreach (WorkflowStep step in result.Steps)
+{
+    Console.WriteLine(step.ToString());
+}
+
+// Check context
+Console.WriteLine("\n=== CONTEXT ===");
+Console.WriteLine(context.GetContextSummary());
+
+═══════════════════════════════════════════════════════════════════════════════
+DUPLICATE PREVENTION EXAMPLE
+═══════════════════════════════════════════════════════════════════════════════
+
+WorkflowEngine engine = new WorkflowEngine();
+
+// Create workflow with duplicate
+List<CadAction> actions = new List<CadAction>
+{
+    new CadAction
+    {
+        Type = "CreatePlate",
+        Parameters = new Dictionary<string, object> { { "Length", 100 } },
+        ExecuteDelegate = () => { /* create plate */ }
+    },
+    new CadAction
+    {
+        Type = "CreatePlate",
+        Parameters = new Dictionary<string, object> { { "Length", 100 } },
+        ExecuteDelegate = () => { /* create plate again */ }
+    }
+};
+
+// Execute
+WorkflowResult result = engine.ExecuteWorkflow(actions, "DuplicateTest");
+
+// Result:
+// - CompletedSteps: 1
+// - SkippedSteps: 1 (duplicate detected)
+
+═══════════════════════════════════════════════════════════════════════════════
+SAFE ROLLBACK EXAMPLE
+═══════════════════════════════════════════════════════════════════════════════
+
+WorkflowEngine engine = new WorkflowEngine();
+
+// Create workflow with failing step
+List<CadAction> actions = new List<CadAction>
+{
+    new CadAction
+    {
+        Type = "Step1",
+        ExecuteDelegate = () => { /* success */ }
+    },
+    new CadAction
+    {
+        Type = "Step2",
+        StopOnError = true,
+        ExecuteDelegate = () => { throw new Exception("Failure"); }
+    },
+    new CadAction
+    {
+        Type = "Step3",
+        ExecuteDelegate = () => { /* should not execute */ }
+    }
+};
+
+// Execute
+WorkflowResult result = engine.ExecuteWorkflow(actions, "RollbackTest");
+
+// Result:
+// - CompletedSteps: 1 (Step1)
+// - FailedSteps: 1 (Step2)
+// - StoppedOnError: true
+// - Step3 not executed (safe rollback)
+
+═══════════════════════════════════════════════════════════════════════════════
+TESTING
+═══════════════════════════════════════════════════════════════════════════════
+
+using NXCadAgent.Tests;
+
+IntelligentAutomationTest test = new IntelligentAutomationTest();
+
+// Run all tests
+test.RunAllTests();
+
+// Run individual tests
+test.Test1_ContextDimensionMemory();
+test.Test5_WorkflowMultiStepParsing();
+test.Test10_CompleteWorkflow();
+
+═══════════════════════════════════════════════════════════════════════════════
+KEY FEATURES
+═══════════════════════════════════════════════════════════════════════════════
+
+✓ Context Memory: Remembers last operations and dimensions
+✓ Multi-Step Parsing: Converts natural language to actions
+✓ Action Queue: Sequential execution with tracking
+✓ Workflow Engine: Smart orchestration with progress
+✓ Duplicate Prevention: Skips repeated operations
+✓ Safe Rollback: Stops on error without corruption
+✓ Smart Inference: Fills missing parameters from context
+✓ User Feedback: Real-time progress and status
+
+═══════════════════════════════════════════════════════════════════════════════
+END OF QUICK REFERENCE
+═══════════════════════════════════════════════════════════════════════════════

@@ -1,0 +1,7 @@
+c:\Users\srigu\Desktop\NX CAD Agent\obj\Release\net48\NXCadAgent.csproj.AssemblyReference.cache
+c:\Users\srigu\Desktop\NX CAD Agent\obj\Release\net48\NXCadAgent.GeneratedMSBuildEditorConfig.editorconfig
+c:\Users\srigu\Desktop\NX CAD Agent\obj\Release\net48\NXCadAgent.AssemblyInfoInputs.cache
+c:\Users\srigu\Desktop\NX CAD Agent\obj\Release\net48\NXCadAgent.AssemblyInfo.cs
+c:\Users\srigu\Desktop\NX CAD Agent\obj\Release\net48\NXCadAgent.csproj.CoreCompileInputs.cache
+c:\Users\srigu\Desktop\NX CAD Agent\obj\Release\net48\NXCadAgent.csproj.SuggestedBindingRedirects.cache
+c:\Users\srigu\Desktop\NX CAD Agent\obj\Release\net48\NXCadAgent.exe.config

@@ -1,0 +1,440 @@
+================================================================
+  NX CAD AGENT - VISUAL LAYOUT GUIDE
+================================================================
+
+COMPLETE SCREEN LAYOUT:
+=======================
+
+┌──────────────────────────────────────────────────────────────┐
+│ NX CAD Agent - AI Chatbot                                    │
+├──────────────────────────────────────────────────────────────┤
+│                                                              │
+│ NX CAD Agent - AI Command Interface    Status: Ready ✓      │
+│                                                              │
+├──────────────────────────────────────────────────────────────┤
+│                                                              │
+│ Pre-Created Designs:                                         │
+│ ┌────────────────────────────────────────────────────────┐  │
+│ │ [UniversalCoupling_Sketch] [Phase3_FullPart]          │  │
+│ │ [Phase4_FullDrawing] [Phase2_SketchTest]              │  │
+│ │ [Phase3_CompletePart] [Phase2_BracketDesign]          │  │
+│ │ [Phase2_FullDefined] [Phase3_ExtrudePart]             │  │
+│ │ [Phase4_Drawing] [Phase1_TestPart]                    │  │
+│ │ [UniversalCoupling]                                   │  │
+│ └────────────────────────────────────────────────────────┘  │
+│                                                              │
+├──────────────────────────────────────────────────────────────┤
+│                                                              │
+│ Chat Display:                                                │
+│ ┌────────────────────────────────────────────────────────┐  │
+│ │ [12:34:56] System: Chat cleared                       │  │
+│ │ [12:34:57] You: Extrude 25mm                          │  │
+│ │ [12:34:58] AI: Command: EXTRUDE                       │  │
+│ │ [12:34:58] AI: Parameters: distance=25, type=CREATE  │  │
+│ │ [12:34:59] AI: Command executed successfully!         │  │
+│ │                                                        │  │
+│ │                                                        │  │
+│ │                                                        │  │
+│ │                                                        │  │
+│ │                                                        │  │
+│ │                                                        │  │
+│ │                                                        │  │
+│ │                                                        │  │
+│ │                                                        │  │
+│ │                                                        │  │
+│ └────────────────────────────────────────────────────────┘  │
+│                                                              │
+├──────────────────────────────────────────────────────────────┤
+│                                                              │
+│ Quick Commands:                                              │
+│ [-- Select a command --▼]  [Create sketch circle radius 50] │
+│                                                              │
+│ Your Command:                                                │
+│ ┌────────────────────────────────────────────────────────┐  │
+│ │ Extrude 25mm                                           │  │
+│ │                                                        │  │
+│ │                                                        │  │
+│ └────────────────────────────────────────────────────────┘  │
+│                                                              │
+│ [Send (Ctrl+Enter)]  [Clear Chat]                           │
+│                                                              │
+├──────────────────────────────────────────────────────────────┤
+│ ████████████████████████████████████████████████████████    │
+│ Tip: Click a design file to load it, or type commands...    │
+│                                                              │
+└──────────────────────────────────────────────────────────────┘
+
+================================================================
+  SIDE-BY-SIDE VIEW (Chatbot + NX Workspace)
+================================================================
+
+CHATBOT WINDOW                    NX WORKSPACE WINDOW
+(Left Side)                       (Right Side)
+
+┌──────────────────┐              ┌──────────────────┐
+│ NX CAD Agent     │              │ NX 2206          │
+│ AI Chatbot       │              │ Workspace        │
+├──────────────────┤              ├──────────────────┤
+│                  │              │                  │
+│ Design Files:    │              │                  │
+│ [Button1]        │              │    ╔═════╗      │
+│ [Button2]        │              │   ╱       ╲     │
+│ [Button3]        │              │  ╱         ╲    │
+│                  │              │  ║         ║    │
+│ Chat:            │              │  ║         ║    │
+│ "Design loaded"  │              │   ╲       ╱     │
+│ "Ready..."       │              │    ╚═════╝      │
+│                  │              │                  │
+│ Input:           │              │ (3D Model)       │
+│ [Type command]   │              │                  │
+│ [Send]           │              │                  │
+│                  │              │                  │
+│ Status: Ready ✓  │              │ Fully visible    │
+└──────────────────┘              └──────────────────┘
+
+BOTH WINDOWS VISIBLE AT SAME TIME!
+
+================================================================
+  DESIGN FILE BUTTONS PANEL (Detailed)
+================================================================
+
+Pre-Created Designs:
+┌────────────────────────────────────────────────────────────┐
+│                                                            │
+│ ┌──────────────────┐ ┌──────────────────┐                 │
+│ │ Universal        │ │ Phase3_FullPart  │                 │
+│ │ Coupling_Sketch  │ │                  │                 │
+│ │                  │ │ (3D Part)        │                 │
+│ │ (Sketch)         │ │                  │                 │
+│ └──────────────────┘ └──────────────────┘                 │
+│                                                            │
+│ ┌──────────────────┐ ┌──────────────────┐                 │
+│ │ Phase4_Full      │ │ Phase2_Sketch    │                 │
+│ │ Drawing          │ │ Test             │                 │
+│ │                  │ │                  │                 │
+│ │ (Drawing)        │ │ (Sketch)         │                 │
+│ └──────────────────┘ └──────────────────┘                 │
+│                                                            │
+│ ┌──────────────────┐ ┌──────────────────┐                 │
+│ │ Phase3_Complete  │ │ Phase2_Bracket   │                 │
+│ │ Part             │ │ Design           │                 │
+│ │                  │ │                  │                 │
+│ │ (3D Part)        │ │ (Sketch)         │                 │
+│ └──────────────────┘ └──────────────────┘                 │
+│                                                            │
+│ [More files...]                                            │
+│                                                            │
+└────────────────────────────────────────────────────────────┘
+
+HOVER EFFECT: Buttons change color when mouse over
+CLICK: Opens file in NX workspace
+
+================================================================
+  CHAT DISPLAY EXAMPLE
+================================================================
+
+Chat Messages (Real-time):
+
+[12:34:56] System: Chat cleared
+[12:34:57] You: Create sketch circle radius 50
+[12:34:58] AI: Command: SKETCH_CIRCLE
+[12:34:58] AI: Parameters: radius=50, center=(0,0)
+[12:34:59] AI: Command executed successfully!
+[12:35:01] You: Extrude 25mm
+[12:35:02] AI: Command: EXTRUDE
+[12:35:02] AI: Parameters: distance=25, type=CREATE
+[12:35:03] AI: Command executed successfully!
+[12:35:05] You: Add fillet radius 2
+[12:35:06] AI: Command: FILLET
+[12:35:06] AI: Parameters: radius=2
+[12:35:07] AI: Command executed successfully!
+[12:35:09] You: Create hole diameter 8 depth 40
+[12:35:10] AI: Command: HOLE
+[12:35:10] AI: Parameters: diameter=8, depth=40
+[12:35:11] AI: Command executed successfully!
+
+COLOR CODING:
+├─ System messages: Gray
+├─ Your messages: Blue
+├─ AI responses: Green
+└─ Errors: Red
+
+================================================================
+  STATUS INDICATOR
+================================================================
+
+Status Display (Top Right):
+
+Status: Ready ✓
+└─ Green color = Ready for commands
+
+Status: Loading...
+└─ Orange color = Processing
+
+Status: Design Loaded
+└─ Green color = File loaded successfully
+
+Status: Error
+└─ Red color = Something went wrong
+
+Status: Processing...
+└─ Orange color = Command executing
+
+================================================================
+  QUICK COMMANDS DROPDOWN
+================================================================
+
+Quick Commands:
+[-- Select a command --▼]
+
+Options:
+├─ -- Select a command --
+├─ Create sketch circle radius 50
+├─ Create sketch rectangle 100x50
+├─ Extrude 20mm
+├─ Add fillet radius 5
+├─ Create hole diameter 10
+├─ Create drawing A1
+├─ Export to PDF
+└─ Create assembly
+
+USAGE: Click dropdown → Select command → Auto-fills input box
+
+================================================================
+  INPUT BOX EXAMPLE
+================================================================
+
+Your Command:
+┌────────────────────────────────────────────────────────────┐
+│ Extrude 25mm                                               │
+│                                                            │
+│                                                            │
+│                                                            │
+│                                                            │
+└────────────────────────────────────────────────────────────┘
+
+FEATURES:
+├─ Multi-line input
+├─ Scroll support
+├─ Ctrl+Enter to send
+├─ Auto-clear after send
+└─ Supports long commands
+
+================================================================
+  BUTTONS LAYOUT
+================================================================
+
+┌─────────────────────────────────────────────────────────────┐
+│                                                             │
+│ [Send (Ctrl+Enter)]  [Clear Chat]                          │
+│                                                             │
+│ Send Button:                                                │
+│ ├─ Blue background                                          │
+│ ├─ White text                                               │
+│ ├─ Click to send command                                    │
+│ └─ Or press Ctrl+Enter                                      │
+│                                                             │
+│ Clear Button:                                               │
+│ ├─ Gray background                                          │
+│ ├─ Black text                                               │
+│ ├─ Click to clear chat                                      │
+│ └─ Resets chat display                                      │
+│                                                             │
+└─────────────────────────────────────────────────────────────┘
+
+================================================================
+  PROGRESS BAR
+================================================================
+
+During Command Execution:
+
+████████████████████████████████████████████████████████
+
+SHOWS:
+├─ When command is processing
+├─ Animated marquee style
+├─ Disappears when done
+└─ Indicates "working" state
+
+================================================================
+  FOOTER INFORMATION
+================================================================
+
+Tip: Click a design file to load it, or type commands to modify it.
+     NX must be open.
+
+FOOTER SHOWS:
+├─ Usage tips
+├─ Current status
+├─ Help information
+└─ Keyboard shortcuts
+
+================================================================
+  KEYBOARD SHORTCUTS
+================================================================
+
+IN CHATBOT:
+├─ Ctrl+Enter = Send command
+├─ Tab = Move to next field
+└─ Escape = Clear input
+
+IN NX WORKSPACE:
+├─ V + F = Fit all (zoom to see everything)
+├─ Ctrl+R = Refresh view
+├─ Middle Mouse = Rotate
+├─ Scroll = Zoom
+├─ Right Mouse = Pan
+└─ Ctrl+S = Save
+
+================================================================
+  COLOR SCHEME
+================================================================
+
+CHATBOT UI:
+├─ Background: Light gray (RGB 240,240,240)
+├─ Header: Dark blue (RGB 0,102,204)
+├─ Buttons: Blue (RGB 0,102,204)
+├─ Status OK: Green
+├─ Status Processing: Orange
+├─ Status Error: Red
+├─ Chat Text: Black
+├─ User Messages: Blue
+├─ AI Messages: Green
+└─ System Messages: Gray
+
+NX WORKSPACE:
+├─ 3D Model: Rendered in color
+├─ Sketches: Blue lines
+├─ Constraints: Red symbols
+├─ Dimensions: Black text
+└─ Background: Gray
+
+================================================================
+  WINDOW SIZING
+================================================================
+
+CHATBOT WINDOW:
+├─ Width: 1100 pixels
+├─ Height: 800 pixels
+├─ Resizable: Yes
+├─ Centered on screen: Yes
+└─ Minimum size: 800x600
+
+NX WORKSPACE:
+├─ Separate window
+├─ Full screen recommended
+├─ Resizable: Yes
+└─ Can be minimized
+
+RECOMMENDED SETUP:
+├─ Chatbot on left side
+├─ NX workspace on right side
+├─ Both visible at same time
+└─ Easy to see changes
+
+================================================================
+  REAL-TIME UPDATES
+================================================================
+
+WHEN YOU CLICK A DESIGN FILE:
+
+Chatbot Shows:
+├─ "Loading design: [filename]"
+├─ Progress bar animates
+├─ Status: "Loading..."
+└─ Then: "Design loaded: [filename]"
+
+NX Workspace Shows:
+├─ File opens
+├─ 3D model appears
+├─ All features visible
+└─ Ready for modifications
+
+WHEN YOU SEND A COMMAND:
+
+Chatbot Shows:
+├─ Your command echoed
+├─ "Command: [TYPE]"
+├─ "Parameters: [values]"
+├─ Progress bar animates
+├─ Status: "Processing..."
+└─ Then: "Command executed successfully!"
+
+NX Workspace Shows:
+├─ Model updates
+├─ New features appear
+├─ Changes visible immediately
+└─ Fully synchronized
+
+================================================================
+  EXAMPLE SESSION SCREENSHOTS
+================================================================
+
+SCREENSHOT 1: Initial State
+┌──────────────────────────────────────────────────────────────┐
+│ NX CAD Agent - AI Chatbot                                    │
+├──────────────────────────────────────────────────────────────┤
+│ Pre-Created Designs:                                         │
+│ [UniversalCoupling_Sketch] [Phase3_FullPart] ...            │
+│                                                              │
+│ Chat Display: (empty)                                        │
+│                                                              │
+│ Your Command: (empty)                                        │
+│ [Send] [Clear]                                               │
+│ Status: Ready ✓                                              │
+└──────────────────────────────────────────────────────────────┘
+
+SCREENSHOT 2: After Loading Design
+┌──────────────────────────────────────────────────────────────┐
+│ NX CAD Agent - AI Chatbot                                    │
+├──────────────────────────────────────────────────────────────┤
+│ Pre-Created Designs:                                         │
+│ [UniversalCoupling_Sketch] [Phase3_FullPart] ...            │
+│                                                              │
+│ Chat Display:                                                │
+│ [12:34:56] System: Loading design                           │
+│ [12:34:57] AI: Design loaded: UniversalCoupling_Sketch      │
+│ [12:34:57] AI: Ready for modifications                      │
+│                                                              │
+│ Your Command: (empty)                                        │
+│ [Send] [Clear]                                               │
+│ Status: Design Loaded ✓                                      │
+└──────────────────────────────────────────────────────────────┘
+
+SCREENSHOT 3: After Sending Command
+┌──────────────────────────────────────────────────────────────┐
+│ NX CAD Agent - AI Chatbot                                    │
+├──────────────────────────────────────────────────────────────┤
+│ Pre-Created Designs:                                         │
+│ [UniversalCoupling_Sketch] [Phase3_FullPart] ...            │
+│                                                              │
+│ Chat Display:                                                │
+│ [12:34:56] System: Loading design                           │
+│ [12:34:57] AI: Design loaded: UniversalCoupling_Sketch      │
+│ [12:34:57] AI: Ready for modifications                      │
+│ [12:35:01] You: Extrude 25mm                                │
+│ [12:35:02] AI: Command: EXTRUDE                             │
+│ [12:35:02] AI: Parameters: distance=25, type=CREATE         │
+│ [12:35:03] AI: Command executed successfully!               │
+│                                                              │
+│ Your Command: (empty)                                        │
+│ [Send] [Clear]                                               │
+│ Status: Ready ✓                                              │
+└──────────────────────────────────────────────────────────────┘
+
+================================================================
+  SUMMARY
+================================================================
+
+✓ Clean, intuitive interface
+✓ All controls clearly visible
+✓ Real-time feedback
+✓ Color-coded messages
+✓ Easy to use
+✓ Professional appearance
+✓ Fully functional
+✓ Ready to use
+
+EVERYTHING YOU NEED IS ON SCREEN!
+
+================================================================

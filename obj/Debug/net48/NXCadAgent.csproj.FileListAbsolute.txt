@@ -1,0 +1,16 @@
+c:\Users\srigu\Desktop\NX CAD Agent\obj\Debug\net48\NXCadAgent.csproj.AssemblyReference.cache
+c:\Users\srigu\Desktop\NX CAD Agent\obj\Debug\net48\NXCadAgent.GeneratedMSBuildEditorConfig.editorconfig
+c:\Users\srigu\Desktop\NX CAD Agent\obj\Debug\net48\NXCadAgent.AssemblyInfoInputs.cache
+c:\Users\srigu\Desktop\NX CAD Agent\obj\Debug\net48\NXCadAgent.AssemblyInfo.cs
+c:\Users\srigu\Desktop\NX CAD Agent\obj\Debug\net48\NXCadAgent.csproj.CoreCompileInputs.cache
+c:\Users\srigu\Desktop\NX CAD Agent\bin\Debug\net48\NXCadAgent.pdb
+c:\Users\srigu\Desktop\NX CAD Agent\obj\Debug\net48\NXCadAgent.pdb
+c:\Users\srigu\Desktop\NX CAD Agent\bin\Debug\net48\NXOpen.dll
+c:\Users\srigu\Desktop\NX CAD Agent\bin\Debug\net48\NXOpen.UF.dll
+c:\Users\srigu\Desktop\NX CAD Agent\bin\Debug\net48\NXOpen.Utilities.dll
+c:\Users\srigu\Desktop\NX CAD Agent\bin\Debug\net48\NXOpen.xml
+c:\Users\srigu\Desktop\NX CAD Agent\bin\Debug\net48\NXOpen.UF.xml
+c:\Users\srigu\Desktop\NX CAD Agent\bin\Debug\net48\NXOpen.Utilities.xml
+c:\Users\srigu\Desktop\NX CAD Agent\obj\Debug\net48\NXCadAgent.csproj.Up2Date
+c:\Users\srigu\Desktop\NX CAD Agent\bin\Debug\net48\NXCadAgent.dll
+c:\Users\srigu\Desktop\NX CAD Agent\obj\Debug\net48\NXCadAgent.dll

@@ -1,0 +1,256 @@
+========================================
+AI PARSING LAYER - VISUAL DIAGRAM
+========================================
+
+
+FLOW DIAGRAM
+============
+
+┌─────────────────────────────────────────────────────────────────────┐
+│                                                                       │
+│                          USER INPUT                                   │
+│                                                                       │
+│              "create plate 100x50x10"                                 │
+│                                                                       │
+└───────────────────────────────┬─────────────────────────────────────┘
+                                │
+                                │
+                                ▼
+┌─────────────────────────────────────────────────────────────────────┐
+│                                                                       │
+│                      AI PARSING LAYER                                 │
+│                   (EnhancedAIParser.cs)                               │
+│                                                                       │
+│   ┌─────────────────────────────────────────────────────────────┐   │
+│   │                                                             │   │
+│   │  Try AI Service First                                      │   │
+│   │  ┌──────────────┐         ┌──────────────┐                │   │
+│   │  │   Gemini     │   OR    │    NVIDIA    │                │   │
+│   │  │     API      │ ──────▶ │     API      │                │   │
+│   │  └──────────────┘         └──────────────┘                │   │
+│   │         │                        │                         │   │
+│   │         └────────────┬───────────┘                         │   │
+│   │                      │                                     │   │
+│   │                      ▼                                     │   │
+│   │              ┌───────────────┐                             │   │
+│   │              │  AI Response  │                             │   │
+│   │              │  (JSON text)  │                             │   │
+│   │              └───────┬───────┘                             │   │
+│   │                      │                                     │   │
+│   │                      ▼                                     │   │
+│   │              ┌───────────────┐                             │   │
+│   │              │ Parse & Clean │                             │   │
+│   │              │     JSON      │                             │   │
+│   │              └───────┬───────┘                             │   │
+│   │                      │                                     │   │
+│   │                      ▼                                     │   │
+│   │              ┌───────────────┐                             │   │
+│   │              │   Success?    │                             │   │
+│   │              └───────┬───────┘                             │   │
+│   │                      │                                     │   │
+│   │           YES ───────┴─────── NO                           │   │
+│   │            │                   │                           │   │
+│   │            │                   ▼                           │   │
+│   │            │          ┌─────────────────┐                 │   │
+│   │            │          │  FALLBACK MODE  │                 │   │
+│   │            │          │  (Regex Parser) │                 │   │
+│   │            │          └────────┬────────┘                 │   │
+│   │            │                   │                           │   │
+│   │            └───────────────────┘                           │   │
+│   │                      │                                     │   │
+│   └──────────────────────┼─────────────────────────────────────┘   │
+│                          │                                           │
+│                          ▼                                           │
+│                  ┌───────────────┐                                   │
+│                  │ ParsedCommand │                                   │
+│                  │  (JSON Data)  │                                   │
+│                  └───────────────┘                                   │
+│                                                                       │
+└───────────────────────────────┬─────────────────────────────────────┘
+                                │
+                                │
+                                ▼
+┌─────────────────────────────────────────────────────────────────────┐
+│                                                                       │
+│                      PARSED COMMAND                                   │
+│                                                                       │
+│   {                                                                   │
+│     "intent": "create_plate",                                         │
+│     "length": 100,                                                    │
+│     "width": 50,                                                      │
+│     "height": 10,                                                     │
+│     "isValid": true                                                   │
+│   }                                                                   │
+│                                                                       │
+└───────────────────────────────┬─────────────────────────────────────┘
+                                │
+                                │
+                                ▼
+┌─────────────────────────────────────────────────────────────────────┐
+│                                                                       │
+│                    APPLICATION LAYER                                  │
+│                   (CommandExecutor.cs)                                │
+│                                                                       │
+│   ┌─────────────────────────────────────────────────────────────┐   │
+│   │                                                             │   │
+│   │  1. Validate Parameters                                    │   │
+│   │     ├─ Check dimensions > 0                                │   │
+│   │     ├─ Check required fields                               │   │
+│   │     └─ Validate intent                                     │   │
+│   │                                                             │   │
+│   │  2. Route to Service                                       │   │
+│   │     ├─ create_plate     → PlateService                     │   │
+│   │     ├─ create_hole      → HoleService                      │   │
+│   │     ├─ sketch_rectangle → SketchService                    │   │
+│   │     └─ extrude          → ExtrudeService                   │   │
+│   │                                                             │   │
+│   │  3. Execute NX Operation                                   │   │
+│   │     └─ Call NX API                                         │   │
+│   │                                                             │   │
+│   │  4. Return Result                                          │   │
+│   │     └─ ExecutionResult (success/failure)                   │   │
+│   │                                                             │   │
+│   └─────────────────────────────────────────────────────────────┘   │
+│                                                                       │
+└───────────────────────────────┬─────────────────────────────────────┘
+                                │
+                                │
+                                ▼
+┌─────────────────────────────────────────────────────────────────────┐
+│                                                                       │
+│                          NX CAD                                       │
+│                                                                       │
+│                  ✓ Plate Created                                      │
+│                  ✓ Feature Stored                                     │
+│                  ✓ Context Updated                                    │
+│                                                                       │
+└─────────────────────────────────────────────────────────────────────┘
+
+
+SEPARATION OF CONCERNS
+=======================
+
+┌──────────────────────┐
+│    AI LAYER          │  → Text to JSON (data only)
+│  EnhancedAIParser    │  → NO execution
+└──────────────────────┘  → NO NX API calls
+           │
+           │ ParsedCommand (JSON)
+           │
+           ▼
+┌──────────────────────┐
+│  APPLICATION LAYER   │  → JSON to execution
+│  CommandExecutor     │  → Validates parameters
+└──────────────────────┘  → Calls NX API
+           │
+           │ ExecutionResult
+           │
+           ▼
+┌──────────────────────┐
+│     NX CAD           │  → Actual CAD operations
+│  (PlateService, etc) │  → Creates features
+└──────────────────────┘
+
+
+DATA FLOW
+=========
+
+Input String
+    │
+    ├─ AI Service (Primary)
+    │   └─ Gemini/NVIDIA API
+    │       └─ Returns JSON text
+    │
+    ├─ Fallback (Secondary)
+    │   └─ Regex Parser
+    │       └─ Returns JSON text
+    │
+    └─ ParsedCommand
+        └─ Structured data
+            │
+            ├─ intent: string
+            ├─ length: double
+            ├─ width: double
+            ├─ height: double
+            ├─ diameter: double
+            └─ isValid: bool
+
+
+ERROR HANDLING FLOW
+===================
+
+User Input
+    │
+    ▼
+AI Service
+    │
+    ├─ Success → ParsedCommand
+    │
+    └─ Failure
+        │
+        ▼
+    Fallback Parser
+        │
+        ├─ Success → ParsedCommand
+        │
+        └─ Failure → ParsedCommand (isValid=false)
+
+
+EXAMPLE: "create plate 100x50x10"
+==================================
+
+Step 1: User Input
+------------------
+"create plate 100x50x10"
+
+Step 2: AI Parsing
+------------------
+AI Service receives prompt:
+"Convert to JSON: create plate 100x50x10"
+
+AI returns:
+{
+  "intent": "create_plate",
+  "length": 100,
+  "width": 50,
+  "height": 10
+}
+
+Step 3: Parse JSON
+------------------
+ParsedCommand object:
+- Intent: "create_plate"
+- Length: 100
+- Width: 50
+- Height: 10
+- IsValid: true
+
+Step 4: Execute
+---------------
+CommandExecutor.Execute(parsed)
+  → ExecuteCreatePlate(parsed)
+    → PlateService.CreatePlate(100, 50, 10)
+      → NX API creates plate
+
+Step 5: Result
+--------------
+ExecutionResult:
+- Success: true
+- Message: "Created plate 100x50x10mm"
+- CreatedFeature: [NX Feature object]
+
+
+KEY BENEFITS
+============
+
+✓ AI never executes directly
+✓ Clear data flow
+✓ Easy to test
+✓ Predictable output
+✓ Fallback handling
+✓ Extensible
+
+
+========================================
+END OF VISUAL DIAGRAM
+========================================

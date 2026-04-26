@@ -1,0 +1,220 @@
+╔════════════════════════════════════════════════════════════════════════════╗
+║                                                                            ║
+║              NX CAD AGENT - AI SERVICE WITH AUTO-SWITCHING                 ║
+║                         PRODUCTION-READY SYSTEM                            ║
+║                                                                            ║
+╚════════════════════════════════════════════════════════════════════════════╝
+
+┌────────────────────────────────────────────────────────────────────────────┐
+│                         USER INPUT (Natural Language)                      │
+│                                                                            │
+│  "I want to create a rectangular plate that is 100mm long,                │
+│   50mm wide, and 10mm thick"                                              │
+│                                                                            │
+│  OR                                                                        │
+│                                                                            │
+│  "create plate 100x50x10"                                                 │
+└────────────────────────────────────────────────────────────────────────────┘
+                                    ↓
+┌────────────────────────────────────────────────────────────────────────────┐
+│  AI LAYER - AIParser.cs                                                    │
+│  ┌──────────────────────────────────────────────────────────────────────┐ │
+│  │ Parse(userInput)                                                     │ │
+│  │   ↓                                                                  │ │
+│  │ Is AI Service enabled?                                               │ │
+│  │   ↓ YES                                                              │ │
+│  │ Call AIService.ConvertToCommand(userInput)                           │ │
+│  └──────────────────────────────────────────────────────────────────────┘ │
+└────────────────────────────────────────────────────────────────────────────┘
+                                    ↓
+┌────────────────────────────────────────────────────────────────────────────┐
+│  AI SERVICE - AIService.cs                                                 │
+│  ┌──────────────────────────────────────────────────────────────────────┐ │
+│  │ ConvertToCommand(userInput)                                          │ │
+│  │   ↓                                                                  │ │
+│  │ TRY: Gemini API (Primary)                                            │ │
+│  │   ↓                                                                  │ │
+│  │ ┌────────────────────────────────────────────────────────────────┐  │ │
+│  │ │ GEMINI API                                                     │  │ │
+│  │ │ Model: gemini-pro                                              │  │ │
+│  │ │ Key: AIzaSyDHKF1K_E5BH2moBLbbnGXO7xRUcQrRH5c                   │  │ │
+│  │ │                                                                │  │ │
+│  │ │ Request:                                                       │  │ │
+│  │ │ "Convert: create a plate 100x50x10"                           │  │ │
+│  │ │                                                                │  │ │
+│  │ │ Response:                                                      │  │ │
+│  │ │ "plate 100 50 10"                                             │  │ │
+│  │ │                                                                │  │ │
+│  │ │ Status: ✓ SUCCESS                                             │  │ │
+│  │ └────────────────────────────────────────────────────────────────┘  │ │
+│  │   ↓ SUCCESS                                                          │ │
+│  │ Return: "plate 100 50 10"                                            │ │
+│  │                                                                      │ │
+│  │   ↓ IF GEMINI FAILS                                                  │ │
+│  │                                                                      │ │
+│  │ AUTO-SWITCH: NVIDIA API (Backup)                                     │ │
+│  │   ↓                                                                  │ │
+│  │ ┌────────────────────────────────────────────────────────────────┐  │ │
+│  │ │ NVIDIA API                                                     │  │ │
+│  │ │ Model: nvidia/llama-3.1-nemotron-70b-instruct                 │  │ │
+│  │ │ Key: nvapi-wsEZZmyv_RJaIunzPMB3OxBazaK1-IESnOogYWpkJLYi...    │  │ │
+│  │ │                                                                │  │ │
+│  │ │ Request:                                                       │  │ │
+│  │ │ "Convert: create a plate 100x50x10"                           │  │ │
+│  │ │                                                                │  │ │
+│  │ │ Response:                                                      │  │ │
+│  │ │ "plate 100 50 10"                                             │  │ │
+│  │ │                                                                │  │ │
+│  │ │ Status: ✓ SUCCESS (after switch)                              │  │ │
+│  │ └────────────────────────────────────────────────────────────────┘  │ │
+│  │   ↓ SUCCESS                                                          │ │
+│  │ Return: "plate 100 50 10"                                            │ │
+│  │                                                                      │ │
+│  │   ↓ IF BOTH APIS FAIL                                                │ │
+│  │                                                                      │ │
+│  │ FALLBACK: Return null (AIParser uses local regex)                   │ │
+│  └──────────────────────────────────────────────────────────────────────┘ │
+└────────────────────────────────────────────────────────────────────────────┘
+                                    ↓
+┌────────────────────────────────────────────────────────────────────────────┐
+│  AI LAYER - AIParser.cs (continued)                                        │
+│  ┌──────────────────────────────────────────────────────────────────────┐ │
+│  │ If AI Service returned result:                                       │ │
+│  │   ParseAICommand("plate 100 50 10")                                  │ │
+│  │   → CadCommand { intent: "create_plate", length: 100, ... }         │ │
+│  │                                                                      │ │
+│  │ If AI Service failed:                                                │ │
+│  │   Use local regex parsing                                            │ │
+│  │   → CadCommand { intent: "create_plate", length: 100, ... }         │ │
+│  │                                                                      │ │
+│  │ Output: CadCommand object                                            │ │
+│  └──────────────────────────────────────────────────────────────────────┘ │
+└────────────────────────────────────────────────────────────────────────────┘
+                                    ↓
+┌────────────────────────────────────────────────────────────────────────────┐
+│  APPLICATION LAYER - CommandEngine.cs                                      │
+│  ┌──────────────────────────────────────────────────────────────────────┐ │
+│  │ Execute(CadCommand)                                                  │ │
+│  │   ↓                                                                  │ │
+│  │ Validate: length > 0, width > 0, height > 0                          │ │
+│  │   ↓                                                                  │ │
+│  │ Route: "create_plate" → PlateService.CreatePlate(100, 50, 10)       │ │
+│  └──────────────────────────────────────────────────────────────────────┘ │
+└────────────────────────────────────────────────────────────────────────────┘
+                                    ↓
+┌────────────────────────────────────────────────────────────────────────────┐
+│  DOMAIN LAYER - PlateService.cs                                           │
+│  ┌──────────────────────────────────────────────────────────────────────┐ │
+│  │ CreatePlate(100, 50, 10)                                             │ │
+│  │   ↓                                                                  │ │
+│  │ Step 1: SketchService.CreateSketchRectangle(100, 50)                │ │
+│  │ Step 2: ExtrudeService.ExtrudeBody(sketch, 10)                      │ │
+│  └──────────────────────────────────────────────────────────────────────┘ │
+└────────────────────────────────────────────────────────────────────────────┘
+                                    ↓
+┌────────────────────────────────────────────────────────────────────────────┐
+│  INFRASTRUCTURE LAYER - NXWrapper.cs                                       │
+│  ┌──────────────────────────────────────────────────────────────────────┐ │
+│  │ GetXYPlane() → CreateSketch() → ActivateSketch()                    │ │
+│  │ → CreateRectangleLines() → FinishSketch()                            │ │
+│  │ → CreateExtrudeBuilder() → CommitExtrude()                           │ │
+│  │ → RefreshDisplay()                                                   │ │
+│  └──────────────────────────────────────────────────────────────────────┘ │
+└────────────────────────────────────────────────────────────────────────────┘
+                                    ↓
+┌────────────────────────────────────────────────────────────────────────────┐
+│  NX DISPLAY                                                                │
+│  ┌──────────────────────────────────────────────────────────────────────┐ │
+│  │                                                                      │ │
+│  │                    [3D Model Visible]                                │ │
+│  │                                                                      │ │
+│  │              ┌─────────────────────┐                                │ │
+│  │              │                     │                                │ │
+│  │              │   100 x 50 x 10     │                                │ │
+│  │              │      PLATE          │                                │ │
+│  │              │                     │                                │ │
+│  │              └─────────────────────┘                                │ │
+│  │                                                                      │ │
+│  │  ✓ Created from natural language input                              │ │
+│  │  ✓ AI service with auto-switching                                   │ │
+│  │  ✓ Always works (fallback to local)                                 │ │
+│  │                                                                      │ │
+│  └──────────────────────────────────────────────────────────────────────┘ │
+└────────────────────────────────────────────────────────────────────────────┘
+
+╔════════════════════════════════════════════════════════════════════════════╗
+║                        AUTO-SWITCHING SCENARIOS                            ║
+╚════════════════════════════════════════════════════════════════════════════╝
+
+SCENARIO 1: Gemini Works
+─────────────────────────
+User Input → AIService → Try Gemini → ✓ Success → Return result
+Time: ~1-2 seconds
+
+SCENARIO 2: Gemini Fails, NVIDIA Works
+───────────────────────────────────────
+User Input → AIService → Try Gemini → ✗ Fail → Auto-switch → Try NVIDIA → ✓ Success
+Time: ~3-4 seconds
+
+SCENARIO 3: Both APIs Fail
+───────────────────────────
+User Input → AIService → Try Gemini → ✗ Fail → Try NVIDIA → ✗ Fail → Return null
+→ AIParser → Use local regex → ✓ Success
+Time: ~5 seconds
+
+╔════════════════════════════════════════════════════════════════════════════╗
+║                           LOGGING FLOW                                     ║
+╚════════════════════════════════════════════════════════════════════════════╝
+
+[12:34:56] INFO  : Parsing input: I want to create a plate 100x50x10
+[12:34:56] INFO  : AI Service: Processing input: I want to create a plate...
+[12:34:56] INFO  : Trying Gemini API...
+[12:34:57] OK    : AI Service: Success with Gemini
+[12:34:57] OK    : AI Service returned: plate 100 50 10
+[12:34:57] OK    : Parsed intent: create_plate
+[12:34:57] INFO  : Executing: CREATE_PLATE
+[12:34:57] INFO  : [1/6] Setting work plane to XY...
+[12:34:57] OK    : Work plane set
+[12:34:57] INFO  : [2/6] Creating sketch...
+[12:34:57] OK    : Sketch created
+[12:34:57] INFO  : [3/6] Activating sketch...
+[12:34:57] OK    : Sketch activated
+[12:34:57] INFO  : [4/6] Creating rectangle geometry...
+[12:34:57] OK    : Rectangle created: 4 lines
+[12:34:57] INFO  : [5/6] Applying constraints...
+[12:34:57] OK    : Constraints applied
+[12:34:57] INFO  : [6/6] Finishing sketch...
+[12:34:57] OK    : Sketch finished
+[12:34:57] OK    : Rectangle sketch completed!
+[12:34:57] INFO  : [1/5] Getting sketch...
+[12:34:57] OK    : Sketch: SKETCH_000
+[12:34:57] INFO  : [2/5] Creating extrude builder...
+[12:34:57] OK    : Extrude builder created
+[12:34:57] INFO  : [3/5] Setting direction...
+[12:34:57] OK    : Direction set
+[12:34:57] INFO  : [4/5] Setting height limits...
+[12:34:57] OK    : Height set: 10
+[12:34:58] INFO  : [5/5] Committing extrude feature...
+[12:34:58] OK    : Feature created: EXTRUDE_000
+[12:34:58] OK    : Extrude completed!
+[12:34:58] OK    : Plate created successfully!
+[12:34:58] OK    : Command executed successfully!
+
+╔════════════════════════════════════════════════════════════════════════════╗
+║                          SYSTEM FEATURES                                   ║
+╚════════════════════════════════════════════════════════════════════════════╝
+
+✓ Natural Language Understanding (via AI)
+✓ Auto-Switching (Gemini ↔ NVIDIA)
+✓ Fallback to Local Parsing (always works)
+✓ Clean Architecture (5 layers)
+✓ Strict Workflow Sequences
+✓ Comprehensive Logging
+✓ Error Handling at Every Layer
+✓ Display Refresh After Operations
+✓ Production-Ready Code
+✓ Zero Downtime (auto-switch)
+
+╔════════════════════════════════════════════════════════════════════════════╗
+║                         PRODUCTION-READY ✓                                 ║
+╚════════════════════════════════════════════════════════════════════════════╝

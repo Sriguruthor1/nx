@@ -1,0 +1,214 @@
+================================================================
+  QUICK START - NX CAD AGENT CHATBOT
+================================================================
+
+SETUP (First Time):
+1. Open NX 2206
+2. Run: C:\Users\srigu\Desktop\NX CAD Agent\bin\Debug\net48\NXCadAgent.exe
+3. Chatbot window opens
+
+BASIC WORKFLOW:
+1. Click a design file button (e.g., "UniversalCoupling_Sketch")
+2. File loads in NX workspace (you'll see it)
+3. Type a command in chatbot (e.g., "Extrude 25mm")
+4. Press Ctrl+Enter or click Send
+5. Watch NX workspace update in real-time
+6. Repeat steps 3-5 for more modifications
+
+================================================================
+  AVAILABLE DESIGN FILES
+================================================================
+
+UniversalCoupling_Sketch.prt
+├─ Sketch with circles and constraints
+├─ Good for: Learning, adding extrusions
+└─ Size: 67 KB
+
+Phase3_FullPart.prt
+├─ Complete 3D part with all features
+├─ Good for: Adding more features, modifications
+└─ Size: 126 KB
+
+Phase4_FullDrawing.prt
+├─ Drawing with multiple views
+├─ Good for: Adding dimensions, annotations
+└─ Size: 97 KB
+
+Phase2_SketchTest.prt
+├─ Sketch with various geometry
+├─ Good for: Sketch modifications
+└─ Size: 98 KB
+
+Phase3_CompletePart.prt
+├─ Complex 3D part
+├─ Good for: Advanced modifications
+└─ Size: 140 KB
+
+================================================================
+  COMMON COMMANDS
+================================================================
+
+SKETCHING:
+"Create sketch circle radius 50"
+"Create sketch rectangle 100x50"
+
+3D FEATURES:
+"Extrude 20mm"
+"Extrude 15mm unite"
+"Extrude 10mm subtract"
+"Add fillet radius 5"
+"Create hole diameter 10 depth 20"
+
+DRAWING:
+"Create drawing A1"
+"Create drawing A2"
+
+EXPORT:
+"Export to PDF"
+
+================================================================
+  KEYBOARD SHORTCUTS (IN NX WORKSPACE)
+================================================================
+
+V + F = Fit all (zoom to see everything)
+Ctrl+R = Refresh view
+Middle Mouse = Rotate
+Scroll = Zoom
+Right Mouse = Pan
+Ctrl+S = Save
+
+================================================================
+  WHAT YOU'LL SEE
+================================================================
+
+CHATBOT WINDOW (Left):
+├─ Design file buttons at top
+├─ Chat messages in middle
+├─ Command input at bottom
+└─ Status indicator (green = ready)
+
+NX WORKSPACE (Right):
+├─ 3D model/sketch/drawing
+├─ Updates in real-time
+├─ All features visible
+└─ Fully interactive
+
+BOTH WINDOWS WORK TOGETHER!
+
+================================================================
+  TIPS & TRICKS
+================================================================
+
+TIP 1: Always load a design file first
+└─ Click a button before typing commands
+
+TIP 2: Use quick commands dropdown
+└─ Select from "Quick Commands" list
+
+TIP 3: Watch NX workspace while typing
+└─ See changes happen in real-time
+
+TIP 4: Use Ctrl+Enter to send commands
+└─ Faster than clicking Send button
+
+TIP 5: Check chat for error messages
+└─ If something fails, chatbot will tell you
+
+TIP 6: Zoom fit in NX if you can't see changes
+└─ Press V then F in NX window
+
+TIP 7: Save frequently
+└─ Ctrl+S in NX to save changes
+
+TIP 8: Reload design if something goes wrong
+└─ Click the design file button again
+
+================================================================
+  TROUBLESHOOTING
+================================================================
+
+Q: I don't see the design in NX
+A: 1. Make sure NX window is visible
+   2. Press V then F to fit all
+   3. Click in NX window to activate
+
+Q: Command didn't work
+A: 1. Check chatbot for error message
+   2. Make sure design is loaded
+   3. Try a simpler command first
+
+Q: NX says "File already exists"
+A: 1. Close the file in NX first
+   2. Or reload the design file
+
+Q: Chatbot says "NX not connected"
+A: 1. Open NX first
+   2. Load a design file
+   3. Restart chatbot if needed
+
+Q: Changes not visible in NX
+A: 1. Zoom fit (V + F)
+   2. Refresh (Ctrl+R)
+   3. Check if command executed (see chat)
+
+================================================================
+  EXAMPLE SESSION
+================================================================
+
+1. Open NX 2206
+2. Run chatbot
+3. Click "UniversalCoupling_Sketch" button
+   └─ Chatbot: "Design loaded: UniversalCoupling_Sketch"
+   └─ NX: Shows circular sketch with 4 bosses
+
+4. Type: "Extrude 25mm"
+   └─ Chatbot: "Command executed successfully!"
+   └─ NX: Shows 3D solid (extruded 25mm)
+
+5. Type: "Add fillet radius 2"
+   └─ Chatbot: "Command executed successfully!"
+   └─ NX: Shows rounded edges
+
+6. Type: "Create hole diameter 8 depth 40"
+   └─ Chatbot: "Command executed successfully!"
+   └─ NX: Shows hole in the part
+
+7. Save in NX (Ctrl+S)
+   └─ File saved to C:\NXOutput\
+
+8. Type: "Export to PDF"
+   └─ Chatbot: "Command executed successfully!"
+   └─ PDF saved to C:\NXOutput\Export.pdf
+
+DONE! You've created and modified a design!
+
+================================================================
+  FILE LOCATIONS
+================================================================
+
+Chatbot Executable:
+C:\Users\srigu\Desktop\NX CAD Agent\bin\Debug\net48\NXCadAgent.exe
+
+Design Files:
+C:\NXOutput\*.prt
+
+Chat History:
+C:\NXOutput\ChatHistory.txt
+
+Exported PDFs:
+C:\NXOutput\*.pdf
+
+================================================================
+  SUPPORT
+================================================================
+
+If something doesn't work:
+1. Check WORKSPACE_GUIDE.txt for detailed info
+2. Check chatbot error messages
+3. Restart NX and chatbot
+4. Reload the design file
+
+All changes are logged in:
+C:\NXOutput\ChatHistory.txt
+
+================================================================

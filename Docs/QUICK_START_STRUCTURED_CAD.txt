@@ -1,0 +1,418 @@
+# Quick Start Guide - Structured CAD Commands
+
+## In 5 Minutes
+
+### Step 1: Open NX
+Start NX and open or create a part file.
+
+### Step 2: Create a Part Using Commands
+
+**Command Format**: `command param1 param2 param3...`
+
+### Step 3: Try These Commands
+
+#### Create a Plate (100mm x 50mm x 10mm thick)
+```
+plate 100 50 10
+```
+**What happens**:
+1. Rectangle sketch created: 100 x 50 mm
+2. Extruded to 10mm height
+3. Visible in NX viewport
+
+#### Create a Hole (8mm diameter)
+```
+hole 8
+```
+**What happens**:
+1. Hole sketch created on top face
+2. Hole pocketed through the body
+3. Visible immediately
+
+---
+
+## Command Reference
+
+### 1. PLATE (Rectangle + Extrude)
+```
+plate <length> <width> <height>
+```
+
+**Examples**:
+- `plate 100 50 10` → 100x50mm, 10mm thick
+- `plate 200 100 15` → 200x100mm, 15mm thick
+- `plate 50 50 5` → 50x50mm, 5mm thick (cube-ish)
+
+**Result**: 3D rectangular solid
+
+---
+
+### 2. HOLE (Create Hole)
+```
+hole <diameter>
+```
+
+**Examples**:
+- `hole 5` → 5mm hole
+- `hole 10` → 10mm hole
+- `hole 8` → 8mm hole
+
+**Note**: Must have a body first (use PLATE command)
+
+**Result**: Through-hole on top face
+
+---
+
+### 3. RECTANGLE (Sketch Only)
+```
+rectangle <length> <width>
+```
+
+**Examples**:
+- `rectangle 100 50` → 100x50mm sketch
+- `rectangle 75 75` → 75x75mm sketch
+- `rectangle 150 100` → 150x100mm sketch
+
+**Result**: 2D sketch (can extrude later with EXTRUDE command)
+
+---
+
+### 4. EXTRUDE (Extrude Sketch)
+```
+extrude <height>
+```
+
+**Examples**:
+- `extrude 10` → Extrude by 10mm
+- `extrude 20` → Extrude by 20mm
+- `extrude 5` → Extrude by 5mm
+
+**Note**: Must have active sketch first (use RECTANGLE command)
+
+**Result**: 3D solid from sketch
+
+---
+
+## Complete Workflow Example
+
+### Scenario: Create a plate with a hole
+
+**Step 1**: Create the plate
+```
+plate 100 50 10
+```
+
+**Output**:
+```
+========== COMMAND EXECUTION ==========
+Input: plate 100 50 10
+--- PLATE COMMAND ---
+Step 1 of 2: Creating rectangle sketch...
+✓ Rectangle sketch created successfully!
+Step 2 of 2: Extruding body...
+✓ Body extruded successfully!
+✓ Command executed successfully!
+========================================
+
+✓ Plate: Plate created: 100 x 50 x 10mm
+```
+
+**Step 2**: Create hole in the plate
+```
+hole 8
+```
+
+**Output**:
+```
+========== COMMAND EXECUTION ==========
+Input: hole 8
+--- HOLE COMMAND ---
+[1/5] Finding top face...
+✓ Top face found
+[2/5] Creating sketch on top face...
+✓ Sketch created on top face
+[3/5] Creating circle for hole...
+✓ Circle created: radius=4
+[4/5] Finishing hole sketch...
+✓ Hole sketch finished
+[5/5] Creating pocket feature...
+✓ Pocket (hole) created: Pocket(1)
+✓ Hole created successfully!
+✓ Command executed successfully!
+========================================
+
+✓ Hole: Hole created: diameter=8mm
+```
+
+**Result**: 
+- ✓ 100x50mm plate, 10mm thick
+- ✓ 8mm hole through center
+- ✓ Everything visible in NX
+
+---
+
+## What Happens Under the Hood
+
+### PLATE Command Execution
+
+```
+plate 100 50 10
+
+    ↓ Parse Parameters
+
+    ├─ length = 100
+    ├─ width = 50
+    └─ height = 10
+
+    ↓ Route to CadCommandHandler.ExecutePlateCommand()
+
+    ├─ STEP 1: CreateSketchRectangle(100, 50)
+    │   ├─ Set XY workplane
+    │   ├─ Create sketch builder
+    │   ├─ Activate sketch
+    │   ├─ Create 4 lines (rectangle)
+    │   ├─ Apply constraints (Fixed, Horizontal, Vertical)
+    │   ├─ Finish sketch
+    │   └─ Refresh display
+    │
+    └─ STEP 2: ExtrudeBody(10)
+        ├─ Get active sketch
+        ├─ Create extrude builder
+        ├─ Set direction (Z+)
+        ├─ Set height (10mm)
+        ├─ Commit feature
+        └─ Refresh display
+
+    ↓ Return CommandResult
+
+    ✓ Success: Plate created: 100 x 50 x 10mm
+```
+
+---
+
+## Error Messages
+
+### If Something Goes Wrong
+
+| Error | Solution |
+|-------|----------|
+| "NX session not available" | Open NX before running commands |
+| "No active sketch found" | Create a sketch first with `plate` or `rectangle` |
+| "No top face found" | Create a body first with `plate` command |
+| "Invalid parameters" | Check numbers are positive |
+| "Failed to find XY plane" | Ensure part file is valid |
+
+---
+
+## Usage in Code
+
+### Example 1: Using from C#
+
+```csharp
+CommandExecutor executor = new CommandExecutor();
+
+// Create plate
+CommandResult result = executor.ExecuteStructuredCommand("plate 100 50 10");
+
+if (result.Success)
+{
+    Console.WriteLine($"✓ {result.Message}");
+    Console.WriteLine($"Sketch: {result.SketchName}");
+    Console.WriteLine($"Feature: {result.FeatureName}");
+}
+else
+{
+    Console.WriteLine($"✗ Error: {result.Message}");
+}
+```
+
+### Example 2: Batch Operations
+
+```csharp
+CommandExecutor executor = new CommandExecutor();
+
+// Create multiple parts
+executor.ExecuteStructuredCommand("plate 100 50 10");    // Part 1
+executor.ExecuteStructuredCommand("hole 5");             // Add hole
+
+executor.ExecuteStructuredCommand("plate 150 75 20");    // Part 2
+executor.ExecuteStructuredCommand("hole 8");             // Add hole
+```
+
+### Example 3: Error Handling
+
+```csharp
+try
+{
+    CommandResult result = executor.ExecuteStructuredCommand("plate 100 50 10");
+    
+    if (!result.Success)
+    {
+        Console.WriteLine($"Operation failed: {result.Message}");
+    }
+}
+catch (Exception ex)
+{
+    Console.WriteLine($"Exception: {ex.Message}");
+}
+```
+
+---
+
+## Common Tasks
+
+### Create a Standard Plate
+```
+plate 100 50 10
+```
+
+### Add Multiple Holes
+```
+hole 5      // First hole
+hole 5      // Second hole (at different position - requires manual selection in real use)
+```
+
+### Create a Custom Rectangle Sketch
+```
+rectangle 200 100
+extrude 25
+```
+
+### Create Different Sized Plates
+```
+plate 50 50 5      // Small plate
+plate 100 100 10   // Medium plate
+plate 200 150 20   // Large plate
+```
+
+---
+
+## Logging Output
+
+Every command prints detailed logs showing each step:
+
+```
+========== CREATE SKETCH RECTANGLE ==========
+Parameters: length=100, width=50
+[1/6] Setting work plane to XY...
+✓ Work plane set to XY
+[2/6] Creating sketch builder...
+✓ Sketch builder created
+[3/6] Activating sketch...
+✓ Sketch activated
+[4/6] Creating rectangle geometry (4 lines)...
+✓ Rectangle created: 4 lines
+[5/6] Applying constraints...
+✓ Constraints applied
+[6/6] Finishing sketch...
+✓ Sketch finished
+✓ Rectangle sketch created successfully!
+=========================================
+```
+
+---
+
+## Tips & Tricks
+
+### ✓ Always create PLATE first
+If you want a 3D part, use PLATE command instead of manually using RECTANGLE + EXTRUDE
+
+### ✓ Add holes AFTER plate
+Always create the body with PLATE before trying to create holes with HOLE command
+
+### ✓ Check the viewport
+After each command, the display auto-refreshes. If you don't see the result, check:
+1. NX window is active
+2. No error messages in console
+3. Part file is open
+
+### ✓ Use round numbers
+Parameters are in millimeters and should be positive:
+- ✓ `plate 100 50 10`
+- ✗ `plate -100 50 10` (negative - error)
+- ✗ `plate 100 50 0` (zero height - error)
+
+---
+
+## Testing Your Setup
+
+### Run the Test Suite
+
+```csharp
+StructuredCadTest test = new StructuredCadTest();
+test.RunTests();  // Runs all tests
+```
+
+### Expected Test Output
+
+```
+========== STRUCTURED CAD TESTS ==========
+
+--- TEST 1: CREATE PLATE ---
+Command: plate 100 50 10
+Result: ✓ Plate: Plate created: 100 x 50 x 10mm
+
+--- TEST 2: CREATE HOLE ---
+Command: hole 8
+Result: ✓ Hole: Hole created: diameter=8mm
+
+========== ALL TESTS COMPLETED ==========
+✓ Rectangle sketch created
+✓ Extruded body generated
+✓ Hole created
+✓ All visible in NX viewport
+```
+
+---
+
+## Next Steps
+
+1. ✓ Understand the 4 basic commands (PLATE, HOLE, RECTANGLE, EXTRUDE)
+2. ✓ Try creating a simple plate with hole
+3. ✓ Integrate into your chatbot UI
+4. ✓ Add more command types as needed
+
+---
+
+## Support
+
+### Files Included
+
+- `Core/CadOperations.cs` - Core functions
+- `Core/CadCommandHandler.cs` - Command handler
+- `Tests/StructuredCadTest.cs` - Test examples
+- `Docs/STRUCTURED_CAD_IMPLEMENTATION.txt` - Full documentation
+
+### See Also
+
+- STRUCTURED_CAD_IMPLEMENTATION.txt - Complete technical reference
+- CommandExecutor.cs - Integration with UI
+- AICommand.cs - Command definitions
+- AICommandParser.cs - Command parsing
+
+---
+
+## Quick Reference Card
+
+```
+╔════════════════════════════════════════════════════════════════╗
+║                 STRUCTURED CAD COMMANDS                        ║
+╠════════════════════════════════════════════════════════════════╣
+║                                                                ║
+║  PLATE         plate <L> <W> <H>      → Rectangle + Extrude   ║
+║  HOLE          hole <D>               → Create hole           ║
+║  RECTANGLE     rectangle <L> <W>      → Sketch only           ║
+║  EXTRUDE       extrude <H>            → Extrude sketch        ║
+║                                                                ║
+║  EXAMPLES:                                                     ║
+║  • plate 100 50 10    → 100x50mm plate, 10mm thick            ║
+║  • hole 8             → 8mm diameter hole                     ║
+║  • rectangle 75 75    → 75x75mm sketch                        ║
+║  • extrude 20         → Extrude by 20mm                       ║
+║                                                                ║
+╚════════════════════════════════════════════════════════════════╝
+```
+
+---
+
+Good luck with your NX CAD automation! 🚀

@@ -1,0 +1,310 @@
+========================================
+AI SERVICE WITH AUTO-SWITCHING
+NX CAD AGENT
+========================================
+
+OVERVIEW
+--------
+The AI Service provides natural language understanding with automatic
+failover between Gemini and NVIDIA APIs. If one API fails, the system
+automatically switches to the other without user intervention.
+
+========================================
+API CONFIGURATION
+========================================
+
+API 1: Google Gemini
+--------------------
+Provider: Google
+Model: gemini-pro
+API Key: AIzaSyDHKF1K_E5BH2moBLbbnGXO7xRUcQrRH5c
+Endpoint: https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent
+Status: ✓ ACTIVE
+
+API 2: NVIDIA
+-------------
+Provider: NVIDIA
+Model: nvidia/llama-3.1-nemotron-70b-instruct
+API Key: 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
+Endpoint: https://integrate.api.nvidia.com/v1/chat/completions
+Status: ✓ ACTIVE
+
+========================================
+AUTO-SWITCHING LOGIC
+========================================
+
+Flow:
+1. User enters natural language
+2. System tries Gemini API first
+3. If Gemini fails → Auto-switch to NVIDIA
+4. If NVIDIA fails → Fallback to local regex parsing
+5. Return parsed command
+
+Example:
+User: "I want to create a plate 100x50x10"
+  ↓
+Try Gemini API
+  ↓ (if fails)
+Auto-switch to NVIDIA API
+  ↓ (if fails)
+Fallback to local parsing
+  ↓
+Output: plate 100 50 10
+
+========================================
+SUPPORTED INPUT FORMATS
+========================================
+
+NATURAL LANGUAGE:
+-----------------
+✓ "I want to create a rectangular plate that is 100mm long, 50mm wide, and 10mm thick"
+✓ "Can you make a hole with diameter 10mm?"
+✓ "Please draw me a rectangle 80 by 40"
+✓ "Create a box 100x50x10"
+✓ "Make a plate 100 50 10"
+
+SIMPLE FORMAT:
+--------------
+✓ "create plate 100x50x10"
+✓ "make hole diameter 10"
+✓ "draw rectangle 80 40"
+✓ "extrude 10"
+
+CASUAL LANGUAGE:
+----------------
+✓ "can you draw me a rectangle 80 by 40"
+✓ "I need a hole 15mm"
+✓ "make me a plate 100 50 10"
+
+========================================
+AI SERVICE FEATURES
+========================================
+
+✓ Natural language understanding
+✓ Auto-switching between APIs
+✓ Fallback to local parsing
+✓ Error handling
+✓ Logging at every step
+✓ No user intervention needed
+✓ Seamless integration
+
+========================================
+IMPLEMENTATION
+========================================
+
+File: AI/AIService.cs
+
+Key Methods:
+- ConvertToCommand(userInput)
+  → Main entry point
+  → Returns simple command string
+
+- TryConvertWithProvider(provider, input)
+  → Tries specific API
+  → Returns null if fails
+
+- CallGeminiAPI(input)
+  → Calls Gemini API
+  → Parses response
+
+- CallNvidiaAPI(input)
+  → Calls NVIDIA API
+  → Parses response
+
+========================================
+USAGE IN CODE
+========================================
+
+// Create AI Parser with AI Service enabled
+AIParser aiParser = new AIParser(useAIService: true);
+
+// Parse natural language
+string userInput = "create a plate 100x50x10";
+CadCommand command = aiParser.Parse(userInput);
+
+// Execute command
+CommandEngine engine = new CommandEngine();
+CommandResult result = engine.Execute(command);
+
+========================================
+PROMPT ENGINEERING
+========================================
+
+The AI Service uses a carefully crafted prompt:
+
+"You are a CAD command parser. Convert the user input to a simple command format.
+
+Rules:
+- If user wants to create a plate/box/block, respond: plate <length> <width> <height>
+- If user wants to create a hole, respond: hole <diameter>
+- If user wants to draw a rectangle, respond: rectangle <length> <width>
+- If user wants to extrude, respond: extrude <height>
+
+Examples:
+Input: "create plate 100x50x10"
+Output: plate 100 50 10
+
+Input: "make a hole with diameter 10"
+Output: hole 10
+
+Respond with ONLY the command, nothing else."
+
+========================================
+ERROR HANDLING
+========================================
+
+Level 1: API Error
+- If Gemini fails → Switch to NVIDIA
+- If NVIDIA fails → Fallback to local parsing
+
+Level 2: Parsing Error
+- If AI response invalid → Use local parsing
+- If local parsing fails → Return error
+
+Level 3: Validation Error
+- If command invalid → Return error message
+- Log all errors
+
+========================================
+LOGGING
+========================================
+
+Example Log Output:
+
+[12:34:56] INFO  : AI Service: Processing input: create plate 100x50x10
+[12:34:56] INFO  : Trying Gemini API...
+[12:34:57] OK    : AI Service: Success with Gemini
+[12:34:57] OK    : AI Service returned: plate 100 50 10
+[12:34:57] OK    : Parsed intent: create_plate
+
+If Gemini fails:
+
+[12:34:56] INFO  : AI Service: Processing input: create plate 100x50x10
+[12:34:56] INFO  : Trying Gemini API...
+[12:34:57] ERROR : Gemini API error: 429 Too Many Requests
+[12:34:57] WARN  : AI Service: Gemini failed, switching...
+[12:34:57] INFO  : Trying NVIDIA API...
+[12:34:58] OK    : AI Service: Success with Nvidia (after switch)
+[12:34:58] OK    : AI Service returned: plate 100 50 10
+
+========================================
+TESTING
+========================================
+
+File: Tests/AIServiceTest.cs
+
+Test 1: Natural Language
+Input: "I want to create a rectangular plate that is 100mm long, 50mm wide, and 10mm thick"
+Expected: plate 100 50 10
+
+Test 2: Simple Input
+Input: "make a hole 15mm diameter"
+Expected: hole 15
+
+Test 3: Casual Language
+Input: "can you draw me a rectangle 80 by 40"
+Expected: rectangle 80 40
+
+Test 4: Fallback Test
+Input: "create plate 120x60x15"
+Expected: plate 120 60 15 (using local parsing if AI fails)
+
+========================================
+HOW TO RUN
+========================================
+
+1. Open NX 2206
+2. Create new part
+3. Run: Tests\AIServiceTest.cs
+4. Watch NX viewport for results
+5. Check logs: C:\NXOutput\NXAgent_[timestamp].log
+
+========================================
+ADVANTAGES
+========================================
+
+✓ User-friendly natural language input
+✓ No need to remember exact command syntax
+✓ Automatic failover (no downtime)
+✓ Multiple API providers (redundancy)
+✓ Fallback to local parsing (always works)
+✓ Comprehensive logging
+✓ Error handling at every level
+
+========================================
+CONFIGURATION
+========================================
+
+To change API keys:
+1. Edit: AI/AIService.cs
+2. Update _geminiApiKey
+3. Update _nvidiaApiKey
+4. Rebuild project
+
+To disable AI Service:
+AIParser aiParser = new AIParser(useAIService: false);
+
+To change default provider:
+private AIProvider _currentProvider = AIProvider.Nvidia;
+
+========================================
+API LIMITS
+========================================
+
+Gemini API:
+- Free tier: 60 requests per minute
+- If exceeded: Auto-switch to NVIDIA
+
+NVIDIA API:
+- Free tier: Varies by model
+- If exceeded: Fallback to local parsing
+
+========================================
+TROUBLESHOOTING
+========================================
+
+Problem: "Both APIs failed"
+Solution: Check internet connection, API keys, and logs
+
+Problem: "AI Service timeout"
+Solution: Increase timeout in AIService.cs (_httpClient.Timeout)
+
+Problem: "Invalid API key"
+Solution: Verify API keys in AI/AIService.cs
+
+Problem: "Rate limit exceeded"
+Solution: System auto-switches to other API
+
+========================================
+DEPENDENCIES
+========================================
+
+✓ Newtonsoft.Json (13.0.3)
+✓ System.Net.Http
+✓ Internet connection (for AI APIs)
+
+========================================
+FUTURE ENHANCEMENTS
+========================================
+
+Potential additions:
+- Add more API providers (OpenAI, Claude, etc.)
+- Implement caching for repeated queries
+- Add confidence scoring
+- Support for more complex commands
+- Multi-language support
+
+========================================
+STATUS
+========================================
+
+✓ AI Service implemented
+✓ Auto-switching working
+✓ Fallback mechanism working
+✓ Integration with AIParser complete
+✓ Tests created
+✓ Documentation complete
+
+SYSTEM IS PRODUCTION-READY WITH AI!
+
+========================================

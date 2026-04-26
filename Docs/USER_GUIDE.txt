@@ -1,0 +1,367 @@
+╔════════════════════════════════════════════════════════════════════════════╗
+║                                                                            ║
+║                    NX CAD AGENT - USER GUIDE                               ║
+║                                                                            ║
+╚════════════════════════════════════════════════════════════════════════════╝
+
+VERSION: 1.0
+DATE: 2024
+
+═══════════════════════════════════════════════════════════════════════════════
+WELCOME
+═══════════════════════════════════════════════════════════════════════════════
+
+Welcome to NX CAD Agent - your intelligent CAD assistant!
+
+This application helps you create CAD designs in Siemens NX using natural
+language commands. Simply type what you want to create, and the agent will
+generate the CAD geometry for you.
+
+═══════════════════════════════════════════════════════════════════════════════
+QUICK START
+═══════════════════════════════════════════════════════════════════════════════
+
+1. START NX
+   - Launch Siemens NX
+   - Open an existing part file OR create a new part
+
+2. LAUNCH NX CAD AGENT
+   - Double-click "NXCadAgent.exe"
+   - Or run "run_production.bat"
+
+3. VERIFY STATUS
+   - Check the status indicator (top right)
+   - Should show "● Ready" in green
+   - If not, check the startup messages
+
+4. TYPE A COMMAND
+   - Example: "create plate 100x50x10"
+   - Press Enter to execute
+
+5. VIEW RESULTS
+   - Check the NX viewport for the created geometry
+   - Check the output log for execution details
+   - Check the progress view for step-by-step status
+
+═══════════════════════════════════════════════════════════════════════════════
+INTERFACE OVERVIEW
+═══════════════════════════════════════════════════════════════════════════════
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ MAIN TAB                                                                    │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+LEFT PANEL:
+  • Output Log - Shows all messages and feedback
+  • Command Input - Type your commands here
+  • Send Button - Click to execute (or press Enter)
+  • Progress Bar - Shows execution progress
+
+RIGHT PANEL:
+  • Command History - Last 20 commands (double-click to reuse)
+  • Execution Progress - Step-by-step status with icons
+  • Error Messages - Detailed error information
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ CONFIGURATION TAB                                                           │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+SETTINGS:
+  • API Key - For AI service integration (optional)
+  • Default Parameters - Length, Width, Height defaults
+  • Debug Mode - Enable verbose logging
+  • Save Configuration - Save your settings
+
+═══════════════════════════════════════════════════════════════════════════════
+COMMAND EXAMPLES
+═══════════════════════════════════════════════════════════════════════════════
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ BASIC COMMANDS                                                              │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+CREATE PLATE:
+  "create plate 100x50x10"
+  → Creates a 100mm x 50mm x 10mm plate
+
+CREATE PLATE WITH HOLES:
+  "create plate 100x50x10 with 4 holes"
+  → Creates plate with 4 holes
+
+CREATE PLATE WITH FILLET:
+  "create plate 100x50x10 with fillet edges"
+  → Creates plate with filleted edges
+
+CREATE PLATE WITH EVERYTHING:
+  "create plate 100x50x10 with 4 holes and fillet edges"
+  → Creates plate with holes and fillets
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ FOLLOW-UP COMMANDS                                                          │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+The agent remembers what you created, so you can add features step by step:
+
+STEP 1: Create base
+  "create plate 100x50x10"
+
+STEP 2: Add holes
+  "add 4 holes"
+  → Agent remembers the plate and adds holes to it
+
+STEP 3: Add fillet
+  "add fillet"
+  → Agent adds fillet to the existing edges
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ TEMPLATE COMMANDS                                                           │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+USE TEMPLATES:
+  "create plate template"
+  → Creates standard plate (100x50x10mm with 4 holes and fillets)
+
+  "create shaft template"
+  → Creates standard shaft (cylinder with chamfered ends)
+
+  "create bolt template"
+  → Creates simple bolt (cylinder)
+
+═══════════════════════════════════════════════════════════════════════════════
+UNDERSTANDING THE INTERFACE
+═══════════════════════════════════════════════════════════════════════════════
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ STATUS INDICATOR                                                            │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+● Ready (Green)
+  - System is ready to accept commands
+  - NX is running and connected
+  - Work part is loaded
+
+● Processing... (Orange)
+  - Command is being executed
+  - Please wait for completion
+
+● Completed (Green)
+  - Command executed successfully
+  - Check NX viewport for results
+
+● Error (Red)
+  - Command failed
+  - Check error panel for details
+
+● Not Ready (Orange)
+  - System is not ready
+  - Check startup messages for issues
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ PROGRESS VIEW ICONS                                                         │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+○ Pending
+  - Step has not been executed yet
+
+▶ Running
+  - Step is currently executing
+
+✓ Done
+  - Step completed successfully
+
+✗ Failed
+  - Step failed to execute
+  - Check error panel for details
+
+⊘ Skipped
+  - Step was skipped (duplicate or conditional)
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ OUTPUT LOG COLORS                                                           │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+Dark Blue - User commands
+Blue - System messages
+Green - Success messages
+Orange - Warnings
+Red - Errors
+
+═══════════════════════════════════════════════════════════════════════════════
+TIPS AND TRICKS
+═══════════════════════════════════════════════════════════════════════════════
+
+TIP 1: USE COMMAND HISTORY
+  - Double-click any command in history to reuse it
+  - Modify and re-execute
+  - Saves typing time
+
+TIP 2: FOLLOW-UP COMMANDS
+  - Create base geometry first
+  - Add features step by step
+  - Agent remembers context
+
+TIP 3: CHECK PROGRESS VIEW
+  - See exactly what's happening
+  - Identify which step failed
+  - Understand execution flow
+
+TIP 4: USE ERROR PANEL
+  - Read error messages carefully
+  - Errors explain what went wrong
+  - Fix issues and retry
+
+TIP 5: CONFIGURE DEFAULTS
+  - Set your preferred dimensions
+  - Saves time on repeated operations
+  - Go to Configuration tab
+
+TIP 6: ENABLE DEBUG MODE
+  - For detailed logging
+  - Helps troubleshooting
+  - Go to Configuration tab
+
+═══════════════════════════════════════════════════════════════════════════════
+TROUBLESHOOTING
+═══════════════════════════════════════════════════════════════════════════════
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ PROBLEM: "NX is not running"                                                │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+SOLUTION:
+  1. Start Siemens NX
+  2. Open or create a part file
+  3. Restart NX CAD Agent
+  4. Check status indicator
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ PROBLEM: "No work part loaded"                                              │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+SOLUTION:
+  1. In NX, go to File → New
+  2. Create a new part file
+  3. Or open an existing part file
+  4. Check status indicator
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ PROBLEM: "Command failed"                                                   │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+SOLUTION:
+  1. Check error panel for details
+  2. Read the error message
+  3. Fix the issue (e.g., create base geometry first)
+  4. Retry the command
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ PROBLEM: "Duplicate detected"                                               │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+SOLUTION:
+  - This is normal behavior
+  - Agent prevents repeated operations
+  - If you want to create another, use different parameters
+  - Or clear the workflow and start fresh
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ PROBLEM: "Workflow stopped"                                                 │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+SOLUTION:
+  - Check which step failed in progress view
+  - Read error message in error panel
+  - Fix the issue
+  - Retry from the beginning or continue from where it stopped
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ PROBLEM: "Application not responding"                                       │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+SOLUTION:
+  1. Wait for current operation to complete
+  2. Check if NX is responsive
+  3. If frozen, close and restart both NX and agent
+  4. Enable debug mode to see detailed logs
+
+═══════════════════════════════════════════════════════════════════════════════
+BEST PRACTICES
+═══════════════════════════════════════════════════════════════════════════════
+
+1. START SIMPLE
+   - Begin with basic commands
+   - Learn the syntax
+   - Build complexity gradually
+
+2. USE FOLLOW-UP COMMANDS
+   - Create base geometry first
+   - Add features step by step
+   - Easier to debug
+
+3. CHECK RESULTS
+   - Always verify in NX viewport
+   - Check dimensions
+   - Ensure geometry is correct
+
+4. SAVE YOUR WORK
+   - Save NX part file regularly
+   - Agent doesn't auto-save
+   - Use NX's save functionality
+
+5. USE TEMPLATES
+   - For common parts
+   - Saves time
+   - Consistent results
+
+6. READ FEEDBACK
+   - Check output log
+   - Monitor progress view
+   - Learn from errors
+
+═══════════════════════════════════════════════════════════════════════════════
+KEYBOARD SHORTCUTS
+═══════════════════════════════════════════════════════════════════════════════
+
+Enter - Send command
+Shift+Enter - New line in command input
+Double-click history item - Load command
+
+═══════════════════════════════════════════════════════════════════════════════
+SUPPORT
+═══════════════════════════════════════════════════════════════════════════════
+
+For support, please:
+  1. Check this user guide
+  2. Review troubleshooting section
+  3. Enable debug mode for detailed logs
+  4. Contact your system administrator
+
+═══════════════════════════════════════════════════════════════════════════════
+SYSTEM REQUIREMENTS
+═══════════════════════════════════════════════════════════════════════════════
+
+REQUIRED:
+  • Windows 10 or later (64-bit)
+  • .NET Framework 4.8 or later
+  • Siemens NX 2206 or later
+  • 4 GB RAM minimum (8 GB recommended)
+  • 100 MB disk space
+
+OPTIONAL:
+  • Internet connection (for AI features)
+  • API key (for AI service)
+
+═══════════════════════════════════════════════════════════════════════════════
+VERSION HISTORY
+═══════════════════════════════════════════════════════════════════════════════
+
+Version 1.0 (2024)
+  - Initial release
+  - Production UI
+  - Multi-step workflows
+  - Context awareness
+  - Intelligent automation
+
+═══════════════════════════════════════════════════════════════════════════════
+END OF USER GUIDE
+═══════════════════════════════════════════════════════════════════════════════

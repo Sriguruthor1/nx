@@ -1,0 +1,149 @@
+========================================
+ENHANCED WORKFLOW ENGINE - QUICK REFERENCE
+========================================
+
+QUICK START
+-----------
+
+// Initialize
+EnhancedWorkflowEngine engine = new EnhancedWorkflowEngine(useAI: true);
+
+// Execute workflow
+WorkflowResult result = engine.ExecuteWorkflow("plate 100x50x10 with 4 holes and fillet");
+
+// Check result
+if (result.Success)
+    Console.WriteLine($"✓ Completed {result.CompletedSteps}/{result.TotalSteps} steps");
+
+
+EXAMPLE WORKFLOWS
+-----------------
+
+"plate 100x50x10 with 4 holes"
+→ [1] Create plate
+→ [2] Add 4 holes
+
+"plate with holes and fillet"
+→ [1] Create plate
+→ [2] Add holes
+→ [3] Add fillet
+
+"box 80x80x20 with 2 holes diameter 8 and chamfer"
+→ [1] Create plate
+→ [2] Add 2 holes
+→ [3] Add chamfer
+
+
+KEY CLASSES
+-----------
+
+EnhancedWorkflowEngine
+  - ExecuteWorkflow(string) → WorkflowResult
+  - ExecuteNextStep() → StepResult
+  - PrepareWorkflow(string) → List<WorkflowStep>
+  - Reset()
+
+WorkflowResult
+  - Success, TotalSteps, CompletedSteps, FailedSteps
+  - Steps (List<WorkflowStep>)
+  - StepLog (List<string>)
+
+WorkflowStep
+  - StepNumber, Command, Status, Description
+  - ErrorMessage
+
+StepResult
+  - Success, Message, StepNumber, HasMoreSteps
+
+
+EXECUTION MODES
+---------------
+
+All at Once:
+  WorkflowResult result = engine.ExecuteWorkflow(input);
+
+Step by Step:
+  List<WorkflowStep> steps = engine.PrepareWorkflow(input);
+  while (true)
+  {
+      StepResult result = engine.ExecuteNextStep();
+      if (!result.Success || !result.HasMoreSteps)
+          break;
+  }
+
+
+STEP STATUSES
+-------------
+
+○ Pending
+▶ Running
+✓ Completed
+✗ Failed
+⊘ Skipped
+
+
+WORKFLOW STATES
+---------------
+
+Idle       - Not running
+Running    - Executing
+Completed  - Success
+Failed     - Error
+
+
+SUPPORTED COMMANDS
+------------------
+
+plate/box/block    → Create plate
+holes              → Add holes
+fillet             → Add fillet
+chamfer            → Add chamfer
+pattern            → Create pattern
+rectangle          → Sketch rectangle
+extrude            → Extrude
+
+
+LOGGING
+-------
+
+Access step log:
+  foreach (string log in result.StepLog)
+      Console.WriteLine(log);
+
+View steps:
+  foreach (WorkflowStep step in result.Steps)
+      Console.WriteLine(step);
+
+
+ERROR HANDLING
+--------------
+
+Check success:
+  if (!result.Success)
+      Console.WriteLine($"Error: {result.ErrorMessage}");
+
+Check step errors:
+  foreach (WorkflowStep step in result.Steps)
+  {
+      if (step.Status == StepStatus.Failed)
+          Console.WriteLine($"Step {step.StepNumber} failed: {step.ErrorMessage}");
+  }
+
+
+TESTING
+-------
+
+EnhancedWorkflowTest.RunTest()
+EnhancedWorkflowTest.TestStepByStep()
+EnhancedWorkflowTest.TestComplexWorkflow()
+
+
+FILES
+-----
+
+Application/EnhancedWorkflowEngine.cs
+Tests/EnhancedWorkflowTest.cs
+Docs/ENHANCED_WORKFLOW_ENGINE.txt
+
+
+========================================

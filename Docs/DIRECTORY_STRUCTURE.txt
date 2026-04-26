@@ -1,0 +1,273 @@
+========================================
+DIRECTORY STRUCTURE
+NX CAD AGENT - CLEAN ARCHITECTURE
+========================================
+
+NX CAD Agent/
+│
+├── AI/                                    ← AI LAYER
+│   └── AIParser.cs                        ← Natural language to JSON
+│
+├── Application/                           ← APPLICATION LAYER
+│   └── CommandEngine.cs                   ← Command routing
+│
+├── Domain/                                ← DOMAIN LAYER (Core Logic)
+│   ├── PlateService.cs                    ← CreatePlate
+│   ├── SketchService.cs                   ← CreateSketchRectangle
+│   ├── ExtrudeService.cs                  ← ExtrudeBody
+│   └── HoleService.cs                     ← CreateHole
+│
+├── Infrastructure/                        ← INFRASTRUCTURE LAYER
+│   └── NXWrapper.cs                       ← All NXOpen API calls
+│
+├── Core/                                  ← SHARED UTILITIES
+│   ├── NXSession.cs                       ← Session management
+│   ├── AICommand.cs                       ← Command models (old)
+│   ├── AICommandParser.cs                 ← Old parser
+│   ├── CadCommandHandler.cs               ← Old handler
+│   ├── CadOperations.cs                   ← Old operations
+│   ├── PartManager.cs                     ← Part management
+│   ├── Phase2SketchService.cs             ← Old sketch service
+│   └── WorkPlaneHelper.cs                 ← Plane helpers
+│
+├── Utils/                                 ← UTILITIES
+│   └── Logger.cs                          ← Logging system
+│
+├── Tests/                                 ← TEST FILES
+│   ├── CleanArchitectureTest.cs           ← ★ NEW MAIN TEST ★
+│   ├── Phase1_Test.cs                     ← Old tests
+│   ├── Phase2_Test.cs
+│   ├── Phase3_Test.cs
+│   └── ...
+│
+├── Docs/                                  ← DOCUMENTATION
+│   ├── CLEAN_ARCHITECTURE_GUIDE.txt       ← ★ Complete guide
+│   ├── ARCHITECTURE_DIAGRAM.txt           ← ★ Visual diagram
+│   ├── IMPLEMENTATION_SUMMARY.txt         ← ★ What was built
+│   ├── COMPLETE_SUMMARY.txt               ← Old docs
+│   ├── SYSTEM_ARCHITECTURE.txt
+│   └── ...
+│
+├── UI/                                    ← USER INTERFACE
+│   ├── ChatbotForm.cs                     ← Chat interface
+│   ├── CommandExecutor.cs                 ← Command executor
+│   └── LaunchChatbot.cs                   ← Launcher
+│
+├── Phase1_NXLaunch/                       ← OLD PHASE STRUCTURE
+├── Phase2_Sketching/
+├── Phase3_Extrude/
+├── Phase4_Drafting/
+├── Phase5_Assembly/
+│
+├── bin/                                   ← BUILD OUTPUT
+├── obj/                                   ← BUILD TEMP
+│
+├── NXCadAgent.csproj                      ← Project file
+├── NX CAD Agent.sln                       ← Solution file
+│
+├── README_CLEAN_ARCHITECTURE.txt          ← ★ NEW README ★
+├── QUICK_START_CLEAN.txt                  ← ★ Quick start ★
+├── README.txt                             ← Old readme
+│
+├── run_chatbot.bat                        ← Batch files
+└── RunChatbot.bat
+
+========================================
+NEW FILES (CLEAN ARCHITECTURE)
+========================================
+
+★ AI/AIParser.cs
+★ Application/CommandEngine.cs
+★ Domain/PlateService.cs
+★ Domain/SketchService.cs
+★ Domain/ExtrudeService.cs
+★ Domain/HoleService.cs
+★ Infrastructure/NXWrapper.cs
+★ Tests/CleanArchitectureTest.cs
+★ Docs/CLEAN_ARCHITECTURE_GUIDE.txt
+★ Docs/ARCHITECTURE_DIAGRAM.txt
+★ Docs/IMPLEMENTATION_SUMMARY.txt
+★ README_CLEAN_ARCHITECTURE.txt
+★ QUICK_START_CLEAN.txt
+
+========================================
+LAYER MAPPING
+========================================
+
+AI LAYER
+--------
+AI/AIParser.cs
+  - Parse natural language
+  - Convert to JSON
+  - Extract parameters
+
+APPLICATION LAYER
+-----------------
+Application/CommandEngine.cs
+  - Route commands
+  - Validate input
+  - Orchestrate domain
+
+DOMAIN LAYER
+------------
+Domain/PlateService.cs
+Domain/SketchService.cs
+Domain/ExtrudeService.cs
+Domain/HoleService.cs
+  - CAD business logic
+  - Workflow sequences
+  - Reusable functions
+
+INFRASTRUCTURE LAYER
+--------------------
+Infrastructure/NXWrapper.cs
+  - All NXOpen API calls
+  - Low-level operations
+  - Error handling
+
+UTILITIES
+---------
+Utils/Logger.cs
+Core/NXSession.cs
+  - Shared utilities
+  - Session management
+  - Logging
+
+========================================
+FILE DEPENDENCIES
+========================================
+
+CleanArchitectureTest.cs
+  ↓
+  uses AIParser.cs
+  uses CommandEngine.cs
+    ↓
+    uses PlateService.cs
+    uses HoleService.cs
+    uses SketchService.cs
+    uses ExtrudeService.cs
+      ↓
+      uses NXWrapper.cs
+        ↓
+        uses NXOpen API
+        uses Logger.cs
+
+========================================
+EXECUTION FLOW
+========================================
+
+1. Run: Tests/CleanArchitectureTest.cs
+2. Initialize: Logger, Session
+3. Create: AIParser, CommandEngine
+4. Parse: User input → JSON
+5. Execute: CommandEngine → Domain
+6. Domain: Call Infrastructure
+7. Infrastructure: NXOpen API
+8. Display: Refresh NX viewport
+9. Log: All operations
+
+========================================
+KEY ENTRY POINTS
+========================================
+
+MAIN TEST:
+Tests/CleanArchitectureTest.cs
+  - Complete system demonstration
+  - Run this to test everything
+
+DOMAIN SERVICES:
+Domain/PlateService.cs
+  - CreatePlate(length, width, height)
+
+Domain/SketchService.cs
+  - CreateSketchRectangle(length, width)
+
+Domain/ExtrudeService.cs
+  - ExtrudeBody(sketch, height)
+
+Domain/HoleService.cs
+  - CreateHole(diameter)
+
+INFRASTRUCTURE:
+Infrastructure/NXWrapper.cs
+  - All NXOpen operations
+
+========================================
+DOCUMENTATION FILES
+========================================
+
+START HERE:
+README_CLEAN_ARCHITECTURE.txt
+  - Main overview
+  - Quick start
+  - Feature list
+
+QUICK START:
+QUICK_START_CLEAN.txt
+  - Step-by-step guide
+  - Example commands
+  - Troubleshooting
+
+COMPLETE GUIDE:
+Docs/CLEAN_ARCHITECTURE_GUIDE.txt
+  - Complete documentation
+  - All workflows
+  - Command reference
+
+ARCHITECTURE:
+Docs/ARCHITECTURE_DIAGRAM.txt
+  - Visual diagrams
+  - Layer responsibilities
+  - Data flow
+
+IMPLEMENTATION:
+Docs/IMPLEMENTATION_SUMMARY.txt
+  - What was built
+  - Files created
+  - Status report
+
+========================================
+OLD vs NEW STRUCTURE
+========================================
+
+OLD STRUCTURE:
+Core/CadOperations.cs          → Mixed logic
+Core/CadCommandHandler.cs      → Mixed logic
+Core/AICommandParser.cs        → Old parser
+
+NEW STRUCTURE:
+AI/AIParser.cs                 → Clean AI layer
+Application/CommandEngine.cs   → Clean routing
+Domain/PlateService.cs         → Clean domain
+Infrastructure/NXWrapper.cs    → Clean infrastructure
+
+Benefits:
+✓ Separation of concerns
+✓ Easy to test
+✓ Easy to extend
+✓ Reusable components
+✓ Production-ready
+
+========================================
+HOW TO NAVIGATE
+========================================
+
+1. Start with: README_CLEAN_ARCHITECTURE.txt
+2. Quick start: QUICK_START_CLEAN.txt
+3. Run test: Tests/CleanArchitectureTest.cs
+4. Check logs: C:\NXOutput\NXAgent_[timestamp].log
+5. Read guide: Docs/CLEAN_ARCHITECTURE_GUIDE.txt
+6. View diagram: Docs/ARCHITECTURE_DIAGRAM.txt
+7. Extend system: Add to Domain/ and Infrastructure/
+
+========================================
+BUILD OUTPUT
+========================================
+
+bin/Debug/net48/
+  - NXCadAgent.dll
+  - NXOpen.dll
+  - NXOpen.UF.dll
+  - NXOpen.Utilities.dll
+
+========================================

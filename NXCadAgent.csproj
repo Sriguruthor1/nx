@@ -1,0 +1,44 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <AssemblyName>NXCadAgent</AssemblyName>
+    <RootNamespace>NXCadAgent</RootNamespace>
+    <StartupObject>NXCadAgent.Program</StartupObject>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <UseWindowsForms>true</UseWindowsForms>
+    <LangVersion>latest</LangVersion>
+  </PropertyGroup>
+
+  <!-- Exclude test journals from build - they run inside NX directly -->
+  <ItemGroup>
+    <Compile Remove="Tests\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="NXOpen">
+      <HintPath>C:\Program Files\Siemens\NX2206\NXBIN\managed\NXOpen.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="NXOpen.UF">
+      <HintPath>C:\Program Files\Siemens\NX2206\NXBIN\managed\NXOpen.UF.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="NXOpen.Utilities">
+      <HintPath>C:\Program Files\Siemens\NX2206\NXBIN\managed\NXOpen.Utilities.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+    <PackageReference Include="System.Text.Json" Version="8.0.5" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="System.Net.Http" />
+  </ItemGroup>
+
+</Project>

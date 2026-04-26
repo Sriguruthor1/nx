@@ -1,0 +1,263 @@
+================================================================
+  NX CAD AGENT - WORKSPACE VISIBILITY GUIDE
+================================================================
+
+WHEN YOU CLICK A DESIGN FILE IN CHATBOT:
+=========================================
+
+1. CHATBOT UI (Left Side)
+   ├─ Shows: "Design loaded: [filename]"
+   ├─ Shows: "Ready for modifications"
+   └─ Status: Green "Design Loaded"
+
+2. NX WORKSPACE (Right Side - Visible in NX Window)
+   ├─ File opens automatically
+   ├─ 3D model displays in viewport
+   ├─ All features visible (sketches, extrudes, holes, etc.)
+   └─ Ready for modifications
+
+================================================================
+  AVAILABLE DESIGNS & WHAT YOU'LL SEE
+================================================================
+
+FILE: UniversalCoupling_Sketch.prt
+├─ Type: Sketch Only
+├─ Visible: 
+│  ├─ Main circular body (Ø100mm)
+│  ├─ 4 boss circles (Ø20mm at 90° spacing)
+│  └─ All dimensions and constraints
+└─ Size: 67 KB
+
+FILE: Phase3_FullPart.prt
+├─ Type: 3D Solid with Features
+├─ Visible:
+│  ├─ Base extrusion (20mm)
+│  ├─ Boss features (4x)
+│  ├─ Fillets (R=5mm)
+│  ├─ Holes (Ø10mm)
+│  ├─ Circular pattern
+│  └─ Mirror features
+└─ Size: 126 KB
+
+FILE: Phase4_FullDrawing.prt
+├─ Type: Drawing with Views
+├─ Visible:
+│  ├─ Front view
+│  ├─ Top view
+│  ├─ Right view
+│  ├─ Isometric view
+│  ├─ Dimensions
+│  ├─ Title block
+│  └─ Annotations
+└─ Size: 97 KB
+
+FILE: Phase2_SketchTest.prt
+├─ Type: Sketch with Geometry
+├─ Visible:
+│  ├─ Lines, circles, arcs
+│  ├─ Constraints (Fixed, Perpendicular, etc.)
+│  └─ Dimensions (Horizontal, Vertical, Radial)
+└─ Size: 98 KB
+
+FILE: Phase3_CompletePart.prt
+├─ Type: Complex 3D Part
+├─ Visible:
+│  ├─ Multiple extrusions
+│  ├─ Holes and pockets
+│  ├─ Fillets and chamfers
+│  ├─ Patterns
+│  └─ Shell features
+└─ Size: 140 KB
+
+================================================================
+  WORKFLOW EXAMPLE
+================================================================
+
+STEP 1: CHATBOT UI
+┌─────────────────────────────────────┐
+│ NX CAD Agent - AI Chatbot           │
+├─────────────────────────────────────┤
+│ Pre-Created Designs:                │
+│ [UniversalCoupling_Sketch]          │ ← CLICK THIS
+│ [Phase3_FullPart]                   │
+│ [Phase4_FullDrawing]                │
+│ [Phase2_SketchTest]                 │
+│ [Phase3_CompletePart]               │
+└─────────────────────────────────────┘
+
+STEP 2: NX WORKSPACE (Automatically Opens)
+┌─────────────────────────────────────┐
+│ NX 2206 - UniversalCoupling_Sketch  │
+├─────────────────────────────────────┤
+│                                     │
+│        ◯ ◯ ◯ ◯                      │
+│       ◯       ◯                     │
+│      ◯         ◯                    │
+│      ◯         ◯                    │
+│       ◯       ◯                     │
+│        ◯ ◯ ◯ ◯                      │
+│                                     │
+│  (Universal Coupling Sketch)        │
+│  (Fully Defined - All Constraints)  │
+└─────────────────────────────────────┘
+
+STEP 3: CHATBOT SHOWS
+┌─────────────────────────────────────┐
+│ [12:34:56] System: Loading design   │
+│ [12:34:57] AI: Design loaded:       │
+│            UniversalCoupling_Sketch │
+│ [12:34:57] AI: Ready for            │
+│            modifications            │
+│ Status: Design Loaded ✓             │
+└─────────────────────────────────────┘
+
+STEP 4: TYPE A COMMAND IN CHATBOT
+┌─────────────────────────────────────┐
+│ Your Command:                       │
+│ [Extrude 25mm]                      │ ← TYPE THIS
+│ [Send (Ctrl+Enter)]                 │
+└─────────────────────────────────────┘
+
+STEP 5: NX WORKSPACE UPDATES
+┌─────────────────────────────────────┐
+│ NX 2206 - UniversalCoupling_Sketch  │
+├─────────────────────────────────────┤
+│                                     │
+│        ╔═══════╗                    │
+│       ╱         ╲                   │
+│      ╱           ╲                  │
+│      ║           ║                  │
+│      ║           ║                  │
+│       ╲           ╱                 │
+│        ╚═══════╝                    │
+│                                     │
+│  (3D Solid - Extruded 25mm)         │
+│  (Fully Defined - Ready for more)   │
+└─────────────────────────────────────┘
+
+STEP 6: CHATBOT CONFIRMS
+┌─────────────────────────────────────┐
+│ [12:35:01] You: Extrude 25mm        │
+│ [12:35:02] AI: Command: EXTRUDE     │
+│ [12:35:02] AI: Parameters:          │
+│            distance=25, type=CREATE │
+│ [12:35:03] AI: Command executed     │
+│            successfully!            │
+│ Status: Ready ✓                     │
+└─────────────────────────────────────┘
+
+================================================================
+  WHAT YOU CAN DO IN NX WORKSPACE
+================================================================
+
+WHILE DESIGN IS LOADED:
+
+1. VIEW THE DESIGN
+   ├─ Rotate: Middle mouse button drag
+   ├─ Zoom: Mouse wheel
+   ├─ Pan: Right mouse button drag
+   └─ Fit: Press 'V' then 'F'
+
+2. MODIFY VIA CHATBOT COMMANDS
+   ├─ Add features (extrude, hole, fillet)
+   ├─ Create sketches
+   ├─ Apply constraints
+   ├─ Add dimensions
+   └─ Create drawings
+
+3. SAVE CHANGES
+   ├─ Chatbot auto-saves after each command
+   ├─ Or manually save in NX (Ctrl+S)
+   └─ File updates in C:\NXOutput\
+
+4. EXPORT RESULTS
+   ├─ Export to PDF
+   ├─ Export to STEP
+   ├─ Export to STL
+   └─ Create drawings
+
+================================================================
+  REAL-TIME SYNCHRONIZATION
+================================================================
+
+CHATBOT ←→ NX WORKSPACE (Real-Time)
+
+When you type a command in chatbot:
+1. AI parses the command
+2. Sends to NX via API
+3. NX executes the command
+4. Workspace updates LIVE
+5. Chatbot shows result
+
+All changes visible IMMEDIATELY in NX!
+
+================================================================
+  EXAMPLE COMMANDS & RESULTS
+================================================================
+
+COMMAND 1: "Create sketch circle radius 50"
+├─ Chatbot: Shows parsed parameters
+├─ NX: Creates new sketch
+├─ NX: Draws circle R=50mm
+├─ NX: Adds Fixed constraint
+├─ NX: Adds Radial dimension
+└─ Result: Fully-defined sketch visible
+
+COMMAND 2: "Extrude 20mm"
+├─ Chatbot: Shows extrude parameters
+├─ NX: Takes active sketch
+├─ NX: Creates extrusion 20mm
+├─ NX: Boolean operation (Create)
+└─ Result: 3D solid visible in workspace
+
+COMMAND 3: "Add fillet radius 5"
+├─ Chatbot: Shows fillet parameters
+├─ NX: Selects edges
+├─ NX: Creates fillet R=5mm
+└─ Result: Rounded edges visible
+
+COMMAND 4: "Create hole diameter 10 depth 20"
+├─ Chatbot: Shows hole parameters
+├─ NX: Finds top face
+├─ NX: Creates hole Ø10mm depth 20mm
+└─ Result: Hole visible in 3D model
+
+================================================================
+  TROUBLESHOOTING - IF YOU DON'T SEE CHANGES
+================================================================
+
+ISSUE: Design file doesn't load
+├─ Solution 1: Make sure NX is open
+├─ Solution 2: Check C:\NXOutput\ for .prt files
+└─ Solution 3: Restart chatbot and try again
+
+ISSUE: Command executes but no change visible
+├─ Solution 1: Zoom fit (Press V then F in NX)
+├─ Solution 2: Refresh view (Press Ctrl+R)
+└─ Solution 3: Check chatbot for error messages
+
+ISSUE: NX workspace is blank
+├─ Solution 1: Click in NX window to activate
+├─ Solution 2: Press 'V' then 'F' to fit all
+└─ Solution 3: Reload the design file
+
+ISSUE: Chatbot says "NX not connected"
+├─ Solution 1: Open NX first
+├─ Solution 2: Load a design file
+└─ Solution 3: Restart chatbot
+
+================================================================
+  SUMMARY
+================================================================
+
+✓ Click design file in chatbot
+✓ File opens in NX workspace
+✓ See 3D model/sketch/drawing
+✓ Type commands in chatbot
+✓ Changes appear LIVE in NX
+✓ All work visible in real-time
+✓ Save and export from NX
+
+EVERYTHING IS SYNCHRONIZED!
+
+================================================================

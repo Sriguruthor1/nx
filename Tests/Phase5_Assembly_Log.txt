@@ -1,0 +1,29 @@
+================================================================
+         PHASE 5 - ASSEMBLY - TEST LOG
+================================================================
+
+STATUS: ⏳ DEFERRED - Will be implemented in future
+NX VERSION: NX 2206
+
+----------------------------------------------------------------
+PLANNED TEST CASES (for when Phase 5 is started)
+----------------------------------------------------------------
+
+[ ] TEST 1  - Create New Assembly File
+[ ] TEST 2  - Add Component (Part 1)
+[ ] TEST 3  - Add Component (Part 2)
+[ ] TEST 4  - Touch Align Constraint
+[ ] TEST 5  - Concentric Constraint
+[ ] TEST 6  - Distance Constraint
+[ ] TEST 7  - Angle Constraint
+[ ] TEST 8  - Fix Constraint
+[ ] TEST 9  - Move / Reposition Component
+[ ] TEST 10 - Linear Pattern of Components
+[ ] TEST 11 - Mirror Components
+[ ] TEST 12 - Interference Check
+[ ] TEST 13 - Explode View
+[ ] TEST 14 - Save Assembly File
+
+----------------------------------------------------------------
+OVERALL PHASE 5 STATUS:  ⏳ FUTURE
+----------------------------------------------------------------

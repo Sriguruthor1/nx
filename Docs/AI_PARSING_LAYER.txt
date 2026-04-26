@@ -1,0 +1,297 @@
+========================================
+AI PARSING LAYER - DOCUMENTATION
+========================================
+
+OVERVIEW
+--------
+Controlled AI integration that converts user text to structured JSON.
+AI ONLY returns data - never executes NX operations directly.
+
+ARCHITECTURE
+------------
+
+┌─────────────────────────────────────────────────────────────┐
+│                        USER INPUT                            │
+│              "create plate 100x50x10"                        │
+└─────────────────────────────────────────────────────────────┘
+                            │
+                            ▼
+┌─────────────────────────────────────────────────────────────┐
+│                   AI PARSING LAYER                           │
+│              (EnhancedAIParser.cs)                           │
+│                                                              │
+│  ┌──────────────┐         ┌──────────────┐                 │
+│  │  AI Service  │  ──OR──▶│   Fallback   │                 │
+│  │   (Gemini/   │         │    (Regex)   │                 │
+│  │    NVIDIA)   │         │              │                 │
+│  └──────────────┘         └──────────────┘                 │
+│                                                              │
+│  Output: JSON ONLY (no execution)                           │
+└─────────────────────────────────────────────────────────────┘
+                            │
+                            ▼
+┌─────────────────────────────────────────────────────────────┐
+│                    PARSED COMMAND                            │
+│  {                                                           │
+│    "intent": "create_plate",                                 │
+│    "length": 100,                                            │
+│    "width": 50,                                              │
+│    "height": 10                                              │
+│  }                                                           │
+└─────────────────────────────────────────────────────────────┘
+                            │
+                            ▼
+┌─────────────────────────────────────────────────────────────┐
+│                  APPLICATION LAYER                           │
+│               (CommandExecutor.cs)                           │
+│                                                              │
+│  • Validates parameters                                      │
+│  • Executes NX operations                                    │
+│  • Returns execution result                                  │
+└─────────────────────────────────────────────────────────────┘
+                            │
+                            ▼
+┌─────────────────────────────────────────────────────────────┐
+│                      NX CAD                                  │
+│              (Actual CAD operations)                         │
+└─────────────────────────────────────────────────────────────┘
+
+
+KEY PRINCIPLES
+--------------
+
+1. SEPARATION OF CONCERNS
+   - AI Layer: Text → JSON (data only)
+   - Application Layer: JSON → NX Operations (execution)
+
+2. AI NEVER EXECUTES
+   - AI only returns structured data
+   - No direct NX API calls from AI
+   - Application layer controls all execution
+
+3. FALLBACK HANDLING
+   - Primary: AI service (Gemini/NVIDIA)
+   - Fallback: Regex parsing
+   - Always returns valid JSON or error
+
+4. CONTROLLED INTEGRATION
+   - AI can be enabled/disabled
+   - Predictable output format
+   - Validation at every step
+
+
+USAGE EXAMPLES
+--------------
+
+Example 1: Create Plate
+-----------------------
+Input:  "create plate 100x50x10"
+
+AI Output (JSON):
+{
+  "intent": "create_plate",
+  "length": 100,
+  "width": 50,
+  "height": 10
+}
+
+Execution:
+→ CommandExecutor.Execute(parsedCommand)
+→ PlateService.CreatePlate(100, 50, 10)
+→ NX creates the plate
+
+
+Example 2: Create Hole
+----------------------
+Input:  "make hole diameter 10"
+
+AI Output (JSON):
+{
+  "intent": "create_hole",
+  "diameter": 10
+}
+
+Execution:
+→ CommandExecutor.Execute(parsedCommand)
+→ HoleService.CreateHole(10)
+→ NX creates the hole
+
+
+Example 3: Natural Language (with AI)
+--------------------------------------
+Input:  "I need a rectangular plate that is 100 by 50 by 10 millimeters"
+
+AI Output (JSON):
+{
+  "intent": "create_plate",
+  "length": 100,
+  "width": 50,
+  "height": 10
+}
+
+Execution:
+→ Same as Example 1
+
+
+CODE USAGE
+----------
+
+// Initialize parser
+EnhancedAIParser parser = new EnhancedAIParser(useAI: true);
+CommandExecutor executor = new CommandExecutor();
+
+// Parse user input
+string userInput = "create plate 100x50x10";
+ParsedCommand parsed = parser.ParseToJson(userInput);
+
+// Check if valid
+if (!parsed.IsValid)
+{
+    Console.WriteLine($"Error: {parsed.ErrorMessage}");
+    return;
+}
+
+// View JSON output
+Console.WriteLine(parsed.ToJson());
+
+// Execute command
+ExecutionResult result = executor.Execute(parsed);
+
+if (result.Success)
+{
+    Console.WriteLine($"Success: {result.Message}");
+}
+else
+{
+    Console.WriteLine($"Failed: {result.ErrorMessage}");
+}
+
+
+SUPPORTED INTENTS
+-----------------
+
+1. create_plate
+   Parameters: length, width, height
+   Example: "create plate 100x50x10"
+
+2. create_hole
+   Parameters: diameter
+   Example: "hole diameter 10"
+
+3. sketch_rectangle
+   Parameters: length, width
+   Example: "draw rectangle 80x40"
+
+4. extrude
+   Parameters: height
+   Example: "extrude 15"
+
+
+FALLBACK BEHAVIOR
+-----------------
+
+If AI service fails:
+1. Logs warning
+2. Switches to regex parsing
+3. Returns structured JSON
+4. No user interruption
+
+Example:
+Input: "create plate 100x50x10"
+
+AI Service Down → Fallback Regex → Same JSON Output
+
+
+ERROR HANDLING
+--------------
+
+Invalid Input:
+Input: "do something"
+Output: { "isValid": false, "errorMessage": "Unknown command" }
+
+Missing Parameters:
+Input: "create plate"
+Output: { "isValid": false, "errorMessage": "Missing dimensions" }
+
+Execution Error:
+Input: "create plate -100x50x10"
+Output: { "isValid": true, ... }
+Execution: { "success": false, "errorMessage": "Invalid dimensions" }
+
+
+TESTING
+-------
+
+Run tests:
+1. AIParsingLayerTest.RunTest()           // Fallback only
+2. AIParsingLayerTest.RunTestWithAI()     // With AI service
+3. AIParsingLayerTest.DemonstrateJsonOutput()  // JSON demo
+
+
+FILES
+-----
+
+Core Files:
+- AI/EnhancedAIParser.cs          → Text to JSON parser
+- Application/CommandExecutor.cs  → JSON to NX execution
+- Tests/AIParsingLayerTest.cs     → Test suite
+
+Supporting Files:
+- AI/AIService.cs                 → AI service (Gemini/NVIDIA)
+- Core/CadCommand.cs              → Command data structure
+
+
+BENEFITS
+--------
+
+✓ Controlled AI integration
+✓ AI never executes directly
+✓ Predictable output format
+✓ Easy to test and debug
+✓ Fallback handling
+✓ Clear separation of concerns
+✓ Extensible architecture
+
+
+EXTENDING
+---------
+
+To add new intent:
+
+1. Add to EnhancedAIParser.BuildJsonPrompt()
+2. Add case in CommandExecutor.Execute()
+3. Implement execution method
+4. Add test case
+
+Example: Adding "create_cylinder"
+
+// In EnhancedAIParser.BuildJsonPrompt()
+- For cylinder: { "intent": "create_cylinder", "diameter": <num>, "height": <num> }
+
+// In CommandExecutor.Execute()
+case "create_cylinder":
+    result = ExecuteCreateCylinder(command);
+    break;
+
+// Implement method
+private ExecutionResult ExecuteCreateCylinder(ParsedCommand cmd)
+{
+    // Implementation
+}
+
+
+SUMMARY
+-------
+
+AI Parsing Layer provides controlled AI integration:
+- AI converts text to JSON (data only)
+- Application layer executes operations
+- Clear separation between parsing and execution
+- Robust fallback handling
+- Extensible architecture
+
+Goal: Safe, controlled, and predictable AI integration.
+
+========================================
+END OF DOCUMENTATION
+========================================

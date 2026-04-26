@@ -1,0 +1,90 @@
+================================================================
+         PHASE 2 - SKETCHING - TEST LOG
+================================================================
+
+DATE: 
+TESTER: 
+NX VERSION: NX 2206
+
+----------------------------------------------------------------
+PHASE 2 FILES
+----------------------------------------------------------------
+
+Phase2_Sketching/
+├── SketchBase.cs        → Create/Finish sketch on XY/XZ/YZ plane
+├── SketchLines.cs       → DrawLine, DrawRectangle
+├── SketchArcs.cs        → DrawCircle, DrawArc
+├── SketchShapes.cs      → DrawEllipse, DrawPolygon, DrawPoint
+├── SketchConstraints.cs → Horizontal, Vertical, Fixed, Parallel,
+│                          Perpendicular, Coincident, Concentric,
+│                          EqualLength, EqualRadius, Tangent
+├── SketchDimensions.cs  → LinearDimension, RadialDimension, AngularDimension
+├── SketchOperations.cs  → MirrorCurves, OffsetCurve
+└── SketchEdit.cs        → TrimCurve, ExtendCurve, AddFillet, AddChamfer
+
+----------------------------------------------------------------
+TEST CASES
+----------------------------------------------------------------
+
+[ ] TEST 1  - NX Session Connect
+    Result: | Status: PENDING
+
+[ ] TEST 2  - Create Part + Modeling Mode
+    Result: | Status: PENDING
+
+[ ] TEST 3  - Create Sketch on XY Plane
+    Result: | Status: PENDING
+
+[ ] TEST 4  - Draw Line
+    Result: | Status: PENDING
+
+[ ] TEST 5  - Draw Rectangle (4 lines)
+    Result: | Status: PENDING
+
+[ ] TEST 6  - Draw Circle
+    Result: | Status: PENDING
+
+[ ] TEST 7  - Draw Arc (0 to 180 deg)
+    Result: | Status: PENDING
+
+[ ] TEST 8  - Draw Ellipse
+    Result: | Status: PENDING
+
+[ ] TEST 9  - Draw Polygon (Hexagon)
+    Result: | Status: PENDING
+
+[ ] TEST 10 - Add Horizontal Constraint
+    Result: | Status: PENDING
+
+[ ] TEST 11 - Add Vertical Constraint
+    Result: | Status: PENDING
+
+[ ] TEST 12 - Add Coincident Constraint
+    Result: | Status: PENDING
+
+[ ] TEST 13 - Add Linear Dimension
+    Result: | Status: PENDING
+
+[ ] TEST 14 - Add Radial Dimension
+    Result: | Status: PENDING
+
+[ ] TEST 15 - Trim Curve
+    Result: | Status: PENDING
+
+[ ] TEST 16 - Mirror Curve
+    Result: | Status: PENDING
+
+[ ] TEST 17 - Offset Curve
+    Result: | Status: PENDING
+
+[ ] TEST 18 - Finish Sketch
+    Result: | Status: PENDING
+
+[ ] TEST 19 - Save Part
+    Result: | Status: PENDING
+
+----------------------------------------------------------------
+OVERALL PHASE 2 STATUS:  PENDING
+CONFIRMED BY:
+DATE CONFIRMED:
+----------------------------------------------------------------
